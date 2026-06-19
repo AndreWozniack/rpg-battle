@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { sortByInitiative, nextTurn, prevTurn } from "./combat";
+import { sortByInitiative, nextTurn, prevTurn, applyDamage, applyHeal, isDown } from "./combat";
 import type { Combatant, Encounter } from "./types";
 
 function c(id: string, iniciativa: number): Combatant {
@@ -57,5 +57,46 @@ describe("prevTurn", () => {
     const out = prevTurn(enc(0, 1));
     expect(out.turno_atual_idx).toBe(0);
     expect(out.rodada).toBe(1);
+  });
+});
+
+function cpv(pv: number, max: number): Combatant {
+  return {
+    id: "x", nome_display: "x", origem: { tipo: "bestiary", monster_id: "m" },
+    iniciativa: 0, pv_atual: pv, pv_max: max, condicoes: [],
+  };
+}
+
+describe("applyDamage", () => {
+  it("reduz o PV", () => {
+    expect(applyDamage(cpv(10, 10), 3).pv_atual).toBe(7);
+  });
+  it("trava em 0 (não fica negativo)", () => {
+    expect(applyDamage(cpv(5, 10), 99).pv_atual).toBe(0);
+  });
+  it("PJ sem PV é no-op", () => {
+    const pj: Combatant = { id: "p", nome_display: "p", origem: { tipo: "pj" }, iniciativa: 0, condicoes: [] };
+    expect(applyDamage(pj, 5).pv_atual).toBeUndefined();
+  });
+});
+
+describe("applyHeal", () => {
+  it("aumenta o PV", () => {
+    expect(applyHeal(cpv(2, 10), 3).pv_atual).toBe(5);
+  });
+  it("trava no PV máximo", () => {
+    expect(applyHeal(cpv(8, 10), 99).pv_atual).toBe(10);
+  });
+  it("cura tira do 0", () => {
+    expect(applyHeal(cpv(0, 10), 4).pv_atual).toBe(4);
+  });
+});
+
+describe("isDown", () => {
+  it("true quando PV é 0", () => {
+    expect(isDown(cpv(0, 10))).toBe(true);
+  });
+  it("false quando PV > 0", () => {
+    expect(isDown(cpv(1, 10))).toBe(false);
   });
 });

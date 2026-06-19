@@ -29,3 +29,18 @@ export function prevTurn(e: Encounter): Encounter {
     rodada: atStart ? e.rodada - 1 : e.rodada,
   };
 }
+
+export function applyDamage(c: Combatant, amount: number): Combatant {
+  if (c.pv_atual === undefined) return c;
+  return { ...c, pv_atual: Math.max(0, c.pv_atual - amount) };
+}
+
+export function applyHeal(c: Combatant, amount: number): Combatant {
+  if (c.pv_atual === undefined) return c;
+  const teto = c.pv_max ?? c.pv_atual + amount;
+  return { ...c, pv_atual: Math.min(teto, c.pv_atual + amount) };
+}
+
+export function isDown(c: Combatant): boolean {
+  return c.pv_atual === 0;
+}
