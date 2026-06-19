@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Combatant, ConditionTag } from "../domain/types";
 import { isDown } from "../domain/combat";
+import { pvPercent } from "../domain/ui";
 import { CONDICOES_T20 } from "../domain/conditions";
 
 type Props = {
@@ -31,12 +32,15 @@ export function CombatantCard({ combatant, ativo, onDamage, onHeal, onToggleCond
       {temPv && (
         <div className="pv-row">
           <span className="pv">{c.pv_atual}/{c.pv_max}</span>
+          <div className="pv-bar">
+            <div className="pv-bar-fill" style={{ width: `${pvPercent(c.pv_atual!, c.pv_max!)}%` }} />
+          </div>
           <input
             aria-label="valor" type="number" min={0} value={valor}
             onChange={(e) => setValor(Number(e.target.value) || 0)}
           />
-          <button onClick={() => onDamage(valor)}>−</button>
-          <button onClick={() => onHeal(valor)}>+</button>
+          <button className="btn-dano" onClick={() => onDamage(valor)}>−</button>
+          <button className="btn-cura" onClick={() => onHeal(valor)}>+</button>
           {isDown(c) && <span className="badge-down">Inconsciente/Morrendo</span>}
         </div>
       )}
