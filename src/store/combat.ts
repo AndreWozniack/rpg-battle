@@ -22,7 +22,7 @@ type CombatState = {
 };
 
 function persist(e: Encounter | null) {
-  if (e) void saveEncounter(e);
+  if (e) saveEncounter(e).catch((err) => console.error("Falha ao salvar combate:", err));
 }
 
 function mutateCombatant(e: Encounter, id: string, fn: (c: Combatant) => Combatant): Encounter {
@@ -84,8 +84,11 @@ export const useCombat = create<CombatState>((set, get) => ({
   setIniciativa: (id, value) => {
     const e = get().encounter;
     if (!e) return;
+    const activeId = e.combatants[e.turno_atual_idx]?.id;
     const updated = mutateCombatant(e, id, (c) => ({ ...c, iniciativa: value }));
-    const out = { ...updated, combatants: sortByInitiative(updated.combatants) };
+    const combatants = sortByInitiative(updated.combatants);
+    const turno_atual_idx = Math.max(0, combatants.findIndex((c) => c.id === activeId));
+    const out = { ...updated, combatants, turno_atual_idx };
     set({ encounter: out });
     persist(out);
   },
@@ -93,8 +96,12 @@ export const useCombat = create<CombatState>((set, get) => ({
   removeCombatant: (id) => {
     const e = get().encounter;
     if (!e) return;
+    const activeId = e.combatants[e.turno_atual_idx]?.id;
     const combatants = e.combatants.filter((c) => c.id !== id);
-    const idx = Math.min(e.turno_atual_idx, Math.max(0, combatants.length - 1));
+    const idx =
+      activeId === id
+        ? Math.min(e.turno_atual_idx, Math.max(0, combatants.length - 1))
+        : Math.max(0, combatants.findIndex((c) => c.id === activeId));
     const out = { ...e, combatants, turno_atual_idx: idx };
     set({ encounter: out });
     persist(out);
