@@ -64,7 +64,7 @@ export function EncounterBuilder() {
         {draft.map((c) => (
           <li key={c.id}>
             {c.nome_display}
-            <input aria-label={`init ${c.nome_display}`} type="number" value={c.iniciativa}
+            <input aria-label={`init ${c.nome_display} ${c.id}`} type="number" value={c.iniciativa}
               onChange={(e) => setIni(c.id, Number(e.target.value) || 0)} />
           </li>
         ))}
