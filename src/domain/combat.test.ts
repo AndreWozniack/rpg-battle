@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { sortByInitiative, nextTurn, prevTurn, applyDamage, applyHeal, isDown, toggleCondition } from "./combat";
-import type { Combatant, Encounter } from "./types";
+import { sortByInitiative, nextTurn, prevTurn, applyDamage, applyHeal, isDown, toggleCondition, spawn } from "./combat";
+import type { Combatant, Encounter, Monster } from "./types";
 
 function c(id: string, iniciativa: number): Combatant {
   return { id, nome_display: id, origem: { tipo: "avulso" }, iniciativa, condicoes: [] };
@@ -115,5 +115,30 @@ describe("toggleCondition", () => {
     const withCond = { ...base, condicoes: [{ nome: "Caído" }] };
     const out = toggleCondition(withCond, { nome: "Cego" });
     expect(out.condicoes.map((x) => x.nome)).toEqual(["Caído", "Cego"]);
+  });
+});
+
+const goblin: Monster = {
+  id: "m-goblin", nome: "Goblin", pv_max: 9, defesa: 14, init_bonus: 3,
+  ataques: [{ nome: "Adaga", texto: "+4, 1d4+1" }],
+};
+
+describe("spawn", () => {
+  it("cria N combatentes com nomes sequenciais", () => {
+    const out = spawn(goblin, 3, () => "id");
+    expect(out.map((x) => x.nome_display)).toEqual(["Goblin 1", "Goblin 2", "Goblin 3"]);
+  });
+  it("copia PV/Defesa/ataques e marca origem bestiary", () => {
+    const [g] = spawn(goblin, 1, () => "id-1");
+    expect(g.pv_atual).toBe(9);
+    expect(g.pv_max).toBe(9);
+    expect(g.defesa).toBe(14);
+    expect(g.iniciativa).toBe(0);
+    expect(g.origem).toEqual({ tipo: "bestiary", monster_id: "m-goblin" });
+    expect(g.ataques).toEqual([{ nome: "Adaga", texto: "+4, 1d4+1" }]);
+  });
+  it("N=1 usa nome sem sufixo numérico", () => {
+    const [g] = spawn(goblin, 1, () => "id-1");
+    expect(g.nome_display).toBe("Goblin");
   });
 });

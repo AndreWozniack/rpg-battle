@@ -1,4 +1,4 @@
-import type { Combatant, Encounter, ConditionTag } from "./types";
+import type { Combatant, Encounter, ConditionTag, Monster } from "./types";
 
 export function sortByInitiative(combatants: Combatant[]): Combatant[] {
   return combatants
@@ -51,4 +51,18 @@ export function toggleCondition(c: Combatant, cond: ConditionTag): Combatant {
     ? c.condicoes.filter((x) => x.nome !== cond.nome)
     : [...c.condicoes, cond];
   return { ...c, condicoes };
+}
+
+export function spawn(m: Monster, count: number, genId: () => string): Combatant[] {
+  return Array.from({ length: count }, (_, i) => ({
+    id: genId(),
+    nome_display: count === 1 ? m.nome : `${m.nome} ${i + 1}`,
+    origem: { tipo: "bestiary", monster_id: m.id },
+    iniciativa: 0,
+    pv_atual: m.pv_max,
+    pv_max: m.pv_max,
+    defesa: m.defesa,
+    ataques: m.ataques,
+    condicoes: [],
+  }));
 }
