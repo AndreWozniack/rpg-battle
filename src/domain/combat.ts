@@ -1,4 +1,4 @@
-import type { Combatant, Encounter } from "./types";
+import type { Combatant, Encounter, ConditionTag } from "./types";
 
 export function sortByInitiative(combatants: Combatant[]): Combatant[] {
   return combatants
@@ -43,4 +43,12 @@ export function applyHeal(c: Combatant, amount: number): Combatant {
 
 export function isDown(c: Combatant): boolean {
   return c.pv_atual === 0;
+}
+
+export function toggleCondition(c: Combatant, cond: ConditionTag): Combatant {
+  const existe = c.condicoes.some((x) => x.nome === cond.nome);
+  const condicoes = existe
+    ? c.condicoes.filter((x) => x.nome !== cond.nome)
+    : [...c.condicoes, cond];
+  return { ...c, condicoes };
 }

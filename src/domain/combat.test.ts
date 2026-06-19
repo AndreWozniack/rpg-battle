@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { sortByInitiative, nextTurn, prevTurn, applyDamage, applyHeal, isDown } from "./combat";
+import { sortByInitiative, nextTurn, prevTurn, applyDamage, applyHeal, isDown, toggleCondition } from "./combat";
 import type { Combatant, Encounter } from "./types";
 
 function c(id: string, iniciativa: number): Combatant {
@@ -98,5 +98,22 @@ describe("isDown", () => {
   });
   it("false quando PV > 0", () => {
     expect(isDown(cpv(1, 10))).toBe(false);
+  });
+});
+
+describe("toggleCondition", () => {
+  const base = cpv(10, 10);
+  it("adiciona condição ausente", () => {
+    const out = toggleCondition(base, { nome: "Atordoado" });
+    expect(out.condicoes).toEqual([{ nome: "Atordoado" }]);
+  });
+  it("remove condição já presente (mesmo nome)", () => {
+    const withCond = { ...base, condicoes: [{ nome: "Atordoado", rodadas: 2 }] };
+    expect(toggleCondition(withCond, { nome: "Atordoado" }).condicoes).toEqual([]);
+  });
+  it("preserva outras condições", () => {
+    const withCond = { ...base, condicoes: [{ nome: "Caído" }] };
+    const out = toggleCondition(withCond, { nome: "Cego" });
+    expect(out.condicoes.map((x) => x.nome)).toEqual(["Caído", "Cego"]);
   });
 });
