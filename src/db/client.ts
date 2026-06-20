@@ -1,4 +1,6 @@
 import Database from "@tauri-apps/plugin-sql";
+import { AMEACAS_PADRAO } from "./seed";
+import { monsterToRow } from "./mappers";
 
 let dbPromise: Promise<Database> | null = null;
 
@@ -35,6 +37,15 @@ export async function getDb(): Promise<Database> {
     dbPromise = (async () => {
       const db = await Database.load("sqlite:rpgbattle.db");
       await db.execute(SCHEMA);
+      for (const m of AMEACAS_PADRAO) {
+        const r = monsterToRow(m);
+        await db.execute(
+          `INSERT INTO monsters (id, nome, pv_max, defesa, init_bonus, pm_max, ataques, notas, ficha)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+           ON CONFLICT(id) DO NOTHING`,
+          [r.id, r.nome, r.pv_max, r.defesa, r.init_bonus, r.pm_max, r.ataques, r.notas, r.ficha],
+        );
+      }
       return db;
     })();
   }
