@@ -8,8 +8,6 @@ import { Iniciativa } from "./ui/Iniciativa";
 import { Board } from "./ui/Board";
 import { Sidebar } from "./ui/Sidebar";
 
-import "./App.css";
-
 export default function App() {
   const fase = useApp((s) => s.fase);
   const carregarCadastros = useApp((s) => s.carregarCadastros);
@@ -26,10 +24,10 @@ export default function App() {
   }, [carregarCadastros, loadActive, irPara]);
 
   return (
-    <div className="app-container">
+    <div className="grid grid-cols-[220px_1fr] h-screen bg-fundo overflow-hidden">
       <Sidebar atual={fase} navegar={irPara} />
 
-      <main className="view-viewport">
+      <main className="h-screen overflow-y-auto p-6 box-border">
         {fase === "cadastros" && <Cadastros />}
         {fase === "montar" && <Montar />}
         {fase === "iniciativa" && <Iniciativa />}

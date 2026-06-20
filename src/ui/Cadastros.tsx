@@ -4,7 +4,7 @@ import { upsertPlayer } from "../db/players";
 import { upsertMonster, deleteMonster } from "../db/bestiary";
 import { filtrarAmeacas } from "../domain/bestiarioBusca";
 import { useApp } from "../store/app";
-import { Modal } from "./Modal";
+import { Modal, Button, Field, Input, NumberInput, Textarea, StatLabel, Badge } from "./components";
 
 const genId = () => crypto.randomUUID();
 
@@ -27,91 +27,78 @@ export function Cadastros() {
   const filteredAmeacas = filtrarAmeacas(ameacas, buscaAmeaca);
 
   return (
-    <div className="builder">
-      <div className="tracker-head">
-        <h2>Cadastros</h2>
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
+        <h2 className="text-[22px] text-ouro tracking-wide">Cadastros</h2>
       </div>
 
-      <div className="cadastros-grid">
+      <div className="grid grid-cols-2 gap-6 max-w-[840px] md:grid-cols-1">
         <div>
-          <h3>Personagens</h3>
-          <button className="btn" onClick={() => setModal("pj")}>
+          <h3 className="text-ouro text-base">Personagens</h3>
+          <Button variant="rubi" onClick={() => setModal("pj")}>
             + Novo personagem
-          </button>
-          <ul>
+          </Button>
+          <ul className="list-none m-0 p-0 mt-3 flex flex-col gap-2">
             {players.length === 0 && (
-              <li className="empty">Nenhum PJ cadastrado.</li>
+              <li className="p-6 italic text-texto-suave opacity-70">Nenhum PJ cadastrado.</li>
             )}
             {players.map((p) => (
               <li key={p.id}>
-                {p.nome} <span className="ini">Des +{p.init_bonus}</span>
+                {p.nome} <StatLabel>Des +{p.init_bonus}</StatLabel>
               </li>
             ))}
           </ul>
         </div>
 
         <div>
-          <h3>Ameaças</h3>
-          <div style={{ marginBottom: 8 }}>
-            <input
+          <h3 className="text-ouro text-base">Ameaças</h3>
+          <div className="mb-2">
+            <Input
               aria-label="buscar ameaça"
               placeholder="Buscar por nome, tipo ou ND..."
               value={buscaAmeaca}
               onChange={(e) => setBuscaAmeaca(e.target.value)}
-              style={{
-                padding: "4px 8px",
-                width: "100%",
-                boxSizing: "border-box",
-              }}
+              className="w-full box-border"
             />
           </div>
-          <button className="btn" onClick={() => setModal("ameaca")}>
+          <Button variant="rubi" onClick={() => setModal("ameaca")}>
             + Nova ameaça
-          </button>
-          <ul>
+          </Button>
+          <ul className="list-none m-0 p-0 mt-3 flex flex-col gap-2">
             {filteredAmeacas.length === 0 && (
-              <li className="empty">Nenhuma ameaça encontrada.</li>
+              <li className="p-6 italic text-texto-suave opacity-70">Nenhuma ameaça encontrada.</li>
             )}
             {filteredAmeacas.map((m) => (
               <li
                 key={m.id}
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  padding: "4px 0",
-                }}
+                className="flex justify-between items-center py-1"
               >
                 <span>
                   {m.nome}{" "}
-                  <span className="ini">{m.nd ? `ND ${m.nd}` : ""}</span>
-                  {m.origem_padrao && (
-                    <span className="badge-padrao">Padrão</span>
-                  )}
+                  <StatLabel>{m.nd ? `ND ${m.nd}` : ""}</StatLabel>
+                  {m.origem_padrao && <Badge>Padrão</Badge>}
                 </span>
                 <div>
                   {m.origem_padrao && (
-                    <button
+                    <Button
                       aria-label={`Usar ${m.nome} como base`}
-                      style={{ marginLeft: 8 }}
-                      className="btn"
+                      className="ml-2"
                       onClick={() => setCloneMonster(m)}
                     >
                       Usar como base
-                    </button>
+                    </Button>
                   )}
                   {!m.origem_padrao && (
-                    <button
+                    <Button
                       aria-label={`excluir ${m.nome}`}
-                      style={{ marginLeft: 8 }}
-                      className="btn"
+                      className="ml-2"
                       onClick={async () => {
                         await deleteMonster(m.id);
                         await carregarCadastros();
                       }}
                     >
                       excluir
-                    </button>
+                    </Button>
                   )}
                 </div>
               </li>
@@ -168,47 +155,41 @@ function PjForm({ onSalvar }: { onSalvar: (p: Player) => void }) {
   const [pv, setPv] = useState<number | "">("");
   const [defesa, setDefesa] = useState<number | "">("");
   return (
-    <div className="bestiary">
-      <label>
-        Nome{" "}
-        <input
+    <div className="flex flex-col gap-3">
+      <Field label="Nome">
+        <Input
           aria-label="nome do PJ"
           value={nome}
           onChange={(e) => setNome(e.target.value)}
         />
-      </label>
-      <label>
-        Des (iniciativa){" "}
-        <input
+      </Field>
+      <Field label="Des (iniciativa)">
+        <NumberInput
           aria-label="des do PJ"
-          type="number"
           value={des}
           onChange={(e) => setDes(Number(e.target.value) || 0)}
         />
-      </label>
-      <label>
-        PV{" "}
-        <input
+      </Field>
+      <Field label="PV">
+        <NumberInput
           aria-label="pv do PJ"
-          type="number"
           value={pv}
           onChange={(e) =>
             setPv(e.target.value === "" ? "" : Number(e.target.value))
           }
         />
-      </label>
-      <label>
-        Defesa{" "}
-        <input
+      </Field>
+      <Field label="Defesa">
+        <NumberInput
           aria-label="defesa do PJ"
-          type="number"
           value={defesa}
           onChange={(e) =>
             setDefesa(e.target.value === "" ? "" : Number(e.target.value))
           }
         />
-      </label>
-      <button
+      </Field>
+      <Button
+        variant="rubi"
         onClick={() => {
           if (!nome.trim()) return;
           const p: Player = {
@@ -222,7 +203,7 @@ function PjForm({ onSalvar }: { onSalvar: (p: Player) => void }) {
         }}
       >
         Salvar PJ
-      </button>
+      </Button>
     </div>
   );
 }
@@ -254,83 +235,72 @@ function AmeacaForm({
   const up = (k: string, v: unknown) => setF({ ...f, [k]: v });
 
   return (
-    <div className="bestiary">
-      <label>
-        Nome{" "}
-        <input
+    <div className="flex flex-col gap-3">
+      <Field label="Nome">
+        <Input
           aria-label="nome da ameaça"
           value={f.nome}
           onChange={(e) => up("nome", e.target.value)}
         />
-      </label>
-      <label>
-        PV{" "}
-        <input
+      </Field>
+      <Field label="PV">
+        <NumberInput
           aria-label="pv da ameaça"
-          type="number"
           value={f.pv}
           onChange={(e) => up("pv", Number(e.target.value) || 0)}
         />
-      </label>
-      <label>
-        Defesa{" "}
-        <input
+      </Field>
+      <Field label="Defesa">
+        <NumberInput
           aria-label="defesa da ameaça"
-          type="number"
           value={f.defesa}
           onChange={(e) => up("defesa", Number(e.target.value) || 0)}
         />
-      </label>
-      <label>
-        Des (iniciativa){" "}
-        <input
+      </Field>
+      <Field label="Des (iniciativa)">
+        <NumberInput
           aria-label="des da ameaça"
-          type="number"
           value={f.des}
           onChange={(e) => up("des", Number(e.target.value) || 0)}
         />
-      </label>
-      <label>
-        ND{" "}
-        <input
+      </Field>
+      <Field label="ND">
+        <Input
           aria-label="nd da ameaça"
           value={f.nd}
           onChange={(e) => up("nd", e.target.value)}
         />
-      </label>
-      <label>
-        Tipo{" "}
-        <input
+      </Field>
+      <Field label="Tipo">
+        <Input
           aria-label="tipo da ameaça"
           value={f.tipo}
           onChange={(e) => up("tipo", e.target.value)}
         />
-      </label>
-      <label>
-        Deslocamento{" "}
-        <input
+      </Field>
+      <Field label="Deslocamento">
+        <Input
           aria-label="deslocamento da ameaça"
           value={f.desloc}
           onChange={(e) => up("desloc", e.target.value)}
         />
-      </label>
-      <label>
-        Ataques (um por linha: rótulo / descrição){" "}
-        <textarea
+      </Field>
+      <Field label="Ataques (um por linha: rótulo / descrição)">
+        <Textarea
           aria-label="ataques da ameaça"
           value={f.ataques}
           onChange={(e) => up("ataques", e.target.value)}
         />
-      </label>
-      <label>
-        Habilidades (uma por linha: rótulo / descrição){" "}
-        <textarea
+      </Field>
+      <Field label="Habilidades (uma por linha: rótulo / descrição)">
+        <Textarea
           aria-label="habilidades da ameaça"
           value={f.habilidades}
           onChange={(e) => up("habilidades", e.target.value)}
         />
-      </label>
-      <button
+      </Field>
+      <Button
+        variant="rubi"
         onClick={() => {
           if (!f.nome.trim()) return;
           const ataques: Attack[] = parseLinhas(f.ataques);
@@ -353,7 +323,7 @@ function AmeacaForm({
         }}
       >
         Salvar ameaça
-      </button>
+      </Button>
     </div>
   );
 }

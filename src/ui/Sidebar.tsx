@@ -17,19 +17,25 @@ export function Sidebar({ atual, navegar }: SidebarProps) {
   ];
 
   return (
-    <aside className="sidebar-nav">
-      <div className="sidebar-logo">⚔️ T20 Batalhas</div>
+    <aside className="bg-superficie border-r-2 border-rubi-escuro flex flex-col p-4 gap-1.5 box-border overflow-y-auto">
+      <div className="font-display text-[17px] text-ouro font-bold text-center px-1 pt-2.5 pb-4 border-b border-rubi-escuro mb-3 tracking-wide">
+        ⚔️ T20 Batalhas
+      </div>
 
-      <nav className="sidebar-links">
+      <nav className="flex flex-col gap-1">
         {itens.map((item) => (
           <button
             key={item.id}
-            className={`sidebar-item${atual === item.id ? " active" : ""}`}
+            className={`font-display text-sm rounded-lg border px-3 py-2.5 text-left cursor-pointer transition-colors flex items-center gap-2.5 disabled:opacity-35 disabled:cursor-not-allowed disabled:bg-transparent disabled:border-transparent ${
+              atual === item.id
+                ? "text-ouro bg-superficie-2 border-ouro font-bold"
+                : "text-texto-suave bg-transparent border-transparent hover:bg-superficie-2 hover:text-texto"
+            }`}
             disabled={item.disabled}
             title={item.disabled ? "Inicie uma batalha primeiro" : ""}
             onClick={() => navegar(item.id)}
           >
-            <span className="sidebar-icon">{item.icon}</span>
+            <span className="text-base w-[22px] text-center">{item.icon}</span>
             {item.label}
           </button>
         ))}

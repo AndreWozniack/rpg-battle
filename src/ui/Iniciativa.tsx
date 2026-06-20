@@ -1,6 +1,7 @@
 import { useApp } from "../store/app";
 import { rolarIniciativa } from "../domain/dados";
 import { sortByInitiative } from "../domain/combat";
+import { Button, NumberInput, StatLabel, CondTag } from "./components";
 
 export function Iniciativa() {
   const { selecionados, setIniciativaDraft, confirmarIniciativa } = useApp();
@@ -17,51 +18,51 @@ export function Iniciativa() {
   const ordem = sortByInitiative(selecionados);
 
   return (
-    <div className="builder">
-      <div className="tracker-head">
-        <h2>Iniciativa</h2>
-        <button className="btn" onClick={rolarAmeacas}>
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
+        <h2 className="text-[22px] text-ouro tracking-wide">Iniciativa</h2>
+        <Button variant="rubi" onClick={rolarAmeacas}>
           🎲 Rolar ameaças
-        </button>
+        </Button>
       </div>
 
-      <ul>
+      <ul className="list-none m-0 p-0 flex flex-col gap-2">
         {selecionados.map((c) => (
-          <li key={c.id}>
+          <li key={c.id} className="flex items-center gap-2.5">
             {c.nome_display}{" "}
-            <span className="ini">
+            <StatLabel>
               Des {(c.init_bonus ?? 0) >= 0 ? "+" : ""}
               {c.init_bonus ?? 0}
-            </span>
-            <input
+            </StatLabel>
+            <NumberInput
               aria-label={`iniciativa ${c.id}`}
-              type="number"
               value={c.iniciativa || ""}
               onChange={(e) =>
                 setIniciativaDraft(c.id, Number(e.target.value) || 0)
               }
-              style={{ width: 72 }}
+              className="w-[72px]"
             />
-            <button onClick={() => rolar(c.id, c.init_bonus ?? 0)}>🎲</button>
+            <Button onClick={() => rolar(c.id, c.init_bonus ?? 0)}>🎲</Button>
           </li>
         ))}
       </ul>
 
-      <h3>Ordem</h3>
-      <div className="cond-row">
+      <h3 className="text-ouro text-base">Ordem</h3>
+      <div className="flex gap-2 flex-wrap items-start">
         {ordem.map((c, i) => (
-          <span key={c.id} className="cond on">
+          <CondTag key={c.id} active className="cursor-default">
             {i + 1}. {c.nome_display} {c.iniciativa || "—"}
-          </span>
+          </CondTag>
         ))}
       </div>
 
-      <button
+      <Button
+        variant="rubi"
         disabled={selecionados.length === 0}
         onClick={confirmarIniciativa}
       >
         Confirmar e ir pro board ▶
-      </button>
+      </Button>
     </div>
   );
 }
