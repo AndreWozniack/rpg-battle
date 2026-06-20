@@ -29,4 +29,24 @@ describe("filtrarAmeacas", () => {
     expect(res).toHaveLength(1);
     expect(res[0].nome).toBe("Lobo Atroz");
   });
+
+  it("ignora acentuação e diacríticos", () => {
+    const res = filtrarAmeacas(mockMonstros, "lobo atröz");
+    expect(res).toHaveLength(1);
+    expect(res[0].nome).toBe("Lobo Atroz");
+  });
+
+  it("permite prefixo 'nd' na busca", () => {
+    const res = filtrarAmeacas(mockMonstros, "nd 3");
+    expect(res).toHaveLength(1);
+    expect(res[0].nome).toBe("Lobo Atroz");
+  });
+
+  it("lida corretamente com campos opcionais ausentes", () => {
+    const monstrosSemCampos: Monster[] = [
+      { id: "3", nome: "Construto Sem Tipo", pv_max: 10, defesa: 10, init_bonus: 0, ataques: [] }
+    ];
+    const res = filtrarAmeacas(monstrosSemCampos, "construto");
+    expect(res).toHaveLength(1);
+  });
 });
