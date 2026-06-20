@@ -18,6 +18,7 @@ export function Cadastros() {
   const { players, ameacas, carregarCadastros, irPara } = useApp();
   const [modal, setModal] = useState<null | "pj" | "ameaca">(null);
   const [buscaAmeaca, setBuscaAmeaca] = useState("");
+  const filteredAmeacas = filtrarAmeacas(ameacas, buscaAmeaca);
 
   return (
     <div className="builder">
@@ -49,18 +50,18 @@ export function Cadastros() {
       </div>
       <button onClick={() => setModal("ameaca")}>+ Nova ameaça</button>
       <ul>
-        {filtrarAmeacas(ameacas, buscaAmeaca).length === 0 && <li className="empty">Nenhuma ameaça encontrada.</li>}
-        {filtrarAmeacas(ameacas, buscaAmeaca).map((m) => (
+        {filteredAmeacas.length === 0 && <li className="empty">Nenhuma ameaça encontrada.</li>}
+        {filteredAmeacas.map((m) => (
           <li key={m.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "4px 0" }}>
             <span>
               {m.nome} <span className="ini">{m.nd ? `ND ${m.nd}` : ""}</span>
               {m.origem_padrao && (
-                <span className="badge-padrao" style={{ marginLeft: 8, fontSize: "0.8em", opacity: 0.6, background: "#555", padding: "2px 6px", borderRadius: 4 }}>Padrão</span>
+                <span className="badge-padrao">Padrão</span>
               )}
             </span>
             <div>
               {!m.origem_padrao && (
-                <button style={{ marginLeft: 8 }} onClick={async () => { await deleteMonster(m.id); await carregarCadastros(); }}>excluir</button>
+                <button aria-label={`excluir ${m.nome}`} style={{ marginLeft: 8 }} onClick={async () => { await deleteMonster(m.id); await carregarCadastros(); }}>excluir</button>
               )}
             </div>
           </li>
