@@ -2,6 +2,18 @@
 
 Documento para outro agente continuar o projeto. Auto-contido.
 
+## STATUS (atualizado) — onde paramos
+
+- **C2 bestiário FEITO** pelo usuário (busca, badge "padrão", clonar ameaça) + **sidebar layout**. Commit `2c1e385` (inclui fix de 2 testes do Montar: empty-state "Nenhuma ameaça encontrada" + `aria-label="Buscar ameaça"` no input — o teste antigo commitado estava inconsistente com o componente novo).
+- **Tailwind v4 FUNDAÇÃO FEITA.** Commit `9429f1f`: `tailwindcss` + `@tailwindcss/vite` instalados, plugin em `vite.config.ts`, `src/index.css` agora é `@import "tailwindcss"` + `@theme` com os tokens T20 (cores rubi/ouro/superfícies, `--font-display` Cinzel) **e** os tokens legados `--rubi`/`--cor-*` mantidos em `:root` porque `src/App.css` (ainda existe, ~676 linhas) depende deles durante a migração.
+- **Estado:** 70/70 testes verdes, `tsc` limpo, `npm run build` OK. Branch `controle-batalha-t20` (ahead da origin). Nada na `main`.
+- **FALTA do big-bang Tailwind:** (1) biblioteca de componentes em `src/ui/components/` — `Button` (variantes rubi/ouro/perigo/ghost, h-11=44px), `Input`/`NumberInput`/`Textarea`/`Field` (label versalete), `Card` (+`ativo`), `Modal`, `Badge`/`CondTag`, `PvBar`, `StatLabel`; (2) reescrever telas (Sidebar, Cadastros, Montar, Iniciativa, Board, App shell) usando os componentes + utilities Tailwind; (3) **deletar `src/App.css` e os tokens legados de `index.css`** só no fim, quando nenhuma tela depender mais deles; (4) `npx tsc --noEmit && npx vitest run && npm run build` verde.
+- **Regra de ouro da migração:** NÃO mexer em textos visíveis nem em `aria-label` (os smoke tests dependem deles). Trocar só estilo/estrutura. Evitar colisão de `getByText`/`getByRole` (placeholder NÃO conta como accessible name — use `aria-label`).
+- **Cuidado com o hook RTK:** ele cacheia/devolve saída velha de `npx vitest`/`git`. Para diagnóstico confiável rode o binário direto: `./node_modules/.bin/vitest run --no-color`. (Foi o que mascarou um falso "passou" durante esta sessão.)
+
+---
+
+
 ## Estado atual do projeto
 
 - **Repo:** `/Users/andrewozniack/rpg` · **branch:** `controle-batalha-t20` (NÃO mergeada na `main` ainda, a pedido do usuário). Trabalhe nessa branch, no repo real (sem worktree — worktree quebrou duas vezes neste projeto, evite).
