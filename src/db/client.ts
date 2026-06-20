@@ -37,6 +37,11 @@ export async function getDb(): Promise<Database> {
     dbPromise = (async () => {
       const db = await Database.load("sqlite:rpgbattle.db");
       await db.execute(SCHEMA);
+      try {
+        await db.execute("ALTER TABLE monsters ADD COLUMN ficha TEXT NOT NULL DEFAULT '{}'");
+      } catch (e) {
+        // A coluna já existe ou a tabela acabou de ser criada com ela, ignorar erro.
+      }
       for (const m of AMEACAS_PADRAO) {
         const r = monsterToRow(m);
         await db.execute(
