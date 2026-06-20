@@ -18,10 +18,23 @@ describe("Montar", () => {
     fireEvent.click(screen.getByText(/adicionar Davi/i));
     expect(useApp.getState().selecionados).toHaveLength(1);
   });
+  
   it("vai pra iniciativa", () => {
     useApp.getState().adicionarSelecionado({ id: "c1", nome_display: "Davi", origem: { tipo: "pj" }, iniciativa: 0, condicoes: [] });
     render(<Montar />);
     fireEvent.click(screen.getByText(/iniciativa/i));
     expect(useApp.getState().fase).toBe("iniciativa");
+  });
+
+  it("filtra as ameaças pelo input de busca", () => {
+    render(<Montar />);
+    const input = screen.getByPlaceholderText(/buscar por nome/i);
+    // Inicialmente o Goblin deve estar visível
+    expect(screen.getByText("Goblin")).toBeInTheDocument();
+    
+    // Digita um termo que não bate
+    fireEvent.change(input, { target: { value: "Dragão" } });
+    expect(screen.queryByText("Goblin")).not.toBeInTheDocument();
+    expect(screen.getByText(/nenhuma ameaça encontrada/i)).toBeInTheDocument();
   });
 });
