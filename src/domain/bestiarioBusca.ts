@@ -9,23 +9,17 @@ function normalizeString(str: string): string {
 }
 
 export function filtrarAmeacas(monstros: Monster[], termo: string): Monster[] {
-  if (!termo.trim()) return monstros;
+  const queryOriginal = termo.trim();
+  if (!queryOriginal) return monstros;
+
+  const queryNormalized = normalizeString(queryOriginal);
   
-  const queryOriginal = termo.toLowerCase().trim();
-  const queryNormalized = normalizeString(termo);
-  
-  // Clean prefix "nd " for the ND check
-  const ndQuery = queryOriginal.startsWith("nd ") 
-    ? queryOriginal.substring(3).trim() 
-    : queryOriginal;
+  // Clean prefix "nd" with optional spaces/hyphens (e.g., "nd 3", "nd-3", "nd3")
+  const ndQuery = queryNormalized.replace(/^nd[\s-]*/i, "");
 
   return monstros.filter((m) => {
-    const nomeNormalized = normalizeString(m.nome);
-    const nomeOk = nomeNormalized.includes(queryNormalized);
-
-    const tipoNormalized = m.tipo ? normalizeString(m.tipo) : "";
-    const tipoOk = m.tipo ? tipoNormalized.includes(queryNormalized) : false;
-
+    const nomeOk = normalizeString(m.nome).includes(queryNormalized);
+    const tipoOk = m.tipo ? normalizeString(m.tipo).includes(queryNormalized) : false;
     const ndOk = m.nd ? m.nd.toLowerCase() === ndQuery : false;
 
     return nomeOk || tipoOk || ndOk;

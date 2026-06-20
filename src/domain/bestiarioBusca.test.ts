@@ -49,4 +49,24 @@ describe("filtrarAmeacas", () => {
     const res = filtrarAmeacas(monstrosSemCampos, "construto");
     expect(res).toHaveLength(1);
   });
+
+  it("trata espaços extras e leading/trailing whitespace no termo de busca", () => {
+    const res = filtrarAmeacas(mockMonstros, " lobo ");
+    expect(res).toHaveLength(1);
+    expect(res[0].nome).toBe("Lobo Atroz");
+  });
+
+  it("normaliza hífens para espaços no nome e na busca", () => {
+    const monstrosComHifen: Monster[] = [
+      { id: "4", nome: "Lobo-Atroz", pv_max: 10, defesa: 10, init_bonus: 0, ataques: [] }
+    ];
+    expect(filtrarAmeacas(monstrosComHifen, "lobo atroz")).toHaveLength(1);
+    expect(filtrarAmeacas(monstrosComHifen, "lobo-atroz")).toHaveLength(1);
+  });
+
+  it("permite prefixo 'nd' em formatos variados", () => {
+    expect(filtrarAmeacas(mockMonstros, "nd  3")).toHaveLength(1);
+    expect(filtrarAmeacas(mockMonstros, "nd3")).toHaveLength(1);
+    expect(filtrarAmeacas(mockMonstros, "nd-3")).toHaveLength(1);
+  });
 });
