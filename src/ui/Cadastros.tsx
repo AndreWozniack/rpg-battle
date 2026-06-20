@@ -62,7 +62,7 @@ export function Cadastros() {
             </span>
             <div>
               {m.origem_padrao && (
-                <button style={{ marginLeft: 8 }} onClick={() => setCloneMonster(m)}>Usar como base</button>
+                <button aria-label={`Usar ${m.nome} como base`} style={{ marginLeft: 8 }} onClick={() => setCloneMonster(m)}>Usar como base</button>
               )}
               {!m.origem_padrao && (
                 <button aria-label={`excluir ${m.nome}`} style={{ marginLeft: 8 }} onClick={async () => { await deleteMonster(m.id); await carregarCadastros(); }}>excluir</button>
@@ -85,6 +85,7 @@ export function Cadastros() {
       {cloneMonster && (
         <Modal titulo={`Clonar ${cloneMonster.nome}`} onFechar={() => setCloneMonster(null)}>
           <AmeacaForm
+            key={cloneMonster.id}
             initialMonster={cloneMonster}
             onSalvar={async (m) => {
               await upsertMonster(m);
@@ -158,7 +159,10 @@ function AmeacaForm({ initialMonster, onSalvar }: { initialMonster?: Monster; on
         const ataques: Attack[] = parseLinhas(f.ataques);
         const habilidades: Habilidade[] = parseLinhas(f.habilidades);
         const m: Monster = {
-          id: genId(), nome: f.nome.trim(), pv_max: f.pv, defesa: f.defesa, init_bonus: f.des,
+          ...initialMonster,
+          id: genId(),
+          origem_padrao: false,
+          nome: f.nome.trim(), pv_max: f.pv, defesa: f.defesa, init_bonus: f.des,
           ataques, habilidades,
           ...(f.nd ? { nd: f.nd } : {}),
           ...(f.tipo ? { tipo: f.tipo } : {}),
