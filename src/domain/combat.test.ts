@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { sortByInitiative, nextTurn, prevTurn, applyDamage, applyHeal, isDown, toggleCondition, spawn } from "./combat";
-import type { Combatant, Encounter, Monster } from "./types";
+import { sortByInitiative, nextTurn, prevTurn, applyDamage, applyHeal, isDown, toggleCondition, spawn, pjParaCombatente } from "./combat";
+import type { Combatant, Encounter, Monster, Player } from "./types";
 
 function c(id: string, iniciativa: number): Combatant {
   return { id, nome_display: id, origem: { tipo: "avulso" }, iniciativa, condicoes: [] };
@@ -140,5 +140,32 @@ describe("spawn", () => {
   it("N=1 usa nome sem sufixo numérico", () => {
     const [g] = spawn(goblin, 1, () => "id-1");
     expect(g.nome_display).toBe("Goblin");
+  });
+});
+
+describe("spawn (ficha rica)", () => {
+  it("copia init_bonus e campos ricos da ameaça", () => {
+    const m = {
+      id: "m1", nome: "Goblin", pv_max: 9, defesa: 14, init_bonus: 3,
+      ataques: [{ nome: "Adaga", texto: "+4" }],
+      deslocamento: "9m", habilidades: [{ nome: "Faro", texto: "fareja" }],
+    };
+    const [c] = spawn(m, 1, () => "id");
+    expect(c.init_bonus).toBe(3);
+    expect(c.deslocamento).toBe("9m");
+    expect(c.habilidades).toEqual([{ nome: "Faro", texto: "fareja" }]);
+  });
+});
+
+describe("pjParaCombatente", () => {
+  const pj: Player = { id: "p1", nome: "Arsenal", init_bonus: 5, pv_max: 45, defesa: 19 };
+  it("vira combatente com origem pj e PV cheio", () => {
+    const c = pjParaCombatente(pj, () => "cid");
+    expect(c.origem).toEqual({ tipo: "pj", player_id: "p1" });
+    expect(c.nome_display).toBe("Arsenal");
+    expect(c.init_bonus).toBe(5);
+    expect(c.pv_atual).toBe(45);
+    expect(c.pv_max).toBe(45);
+    expect(c.iniciativa).toBe(0);
   });
 });

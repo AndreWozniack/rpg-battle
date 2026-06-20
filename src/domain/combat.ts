@@ -1,4 +1,4 @@
-import type { Combatant, Encounter, ConditionTag, Monster } from "./types";
+import type { Combatant, Encounter, ConditionTag, Monster, Player } from "./types";
 
 export function sortByInitiative(combatants: Combatant[]): Combatant[] {
   return combatants
@@ -59,10 +59,37 @@ export function spawn(m: Monster, count: number, genId: () => string): Combatant
     nome_display: count === 1 ? m.nome : `${m.nome} ${i + 1}`,
     origem: { tipo: "bestiary", monster_id: m.id },
     iniciativa: 0,
+    init_bonus: m.init_bonus,
     pv_atual: m.pv_max,
     pv_max: m.pv_max,
     defesa: m.defesa,
     ataques: m.ataques,
+    habilidades: m.habilidades,
+    deslocamento: m.deslocamento,
+    fort: m.fort,
+    ref: m.ref,
+    von: m.von,
+    imunidades: m.imunidades,
+    resistencias: m.resistencias,
+    pericias: m.pericias,
+    tipo: m.tipo,
+    tamanho: m.tamanho,
+    nd: m.nd,
     condicoes: [],
   }));
+}
+
+export function pjParaCombatente(p: Player, genId: () => string): Combatant {
+  return {
+    id: genId(),
+    nome_display: p.nome,
+    origem: { tipo: "pj", player_id: p.id },
+    iniciativa: 0,
+    init_bonus: p.init_bonus,
+    pv_atual: p.pv_max,
+    pv_max: p.pv_max,
+    defesa: p.defesa,
+    ataques: p.ataques,
+    condicoes: [],
+  };
 }
