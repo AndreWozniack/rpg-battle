@@ -18,6 +18,7 @@ export function Cadastros() {
   const { players, ameacas, carregarCadastros, irPara } = useApp();
   const [modal, setModal] = useState<null | "pj" | "ameaca">(null);
   const [buscaAmeaca, setBuscaAmeaca] = useState("");
+  const [cloneMonster, setCloneMonster] = useState<Monster | null>(null);
   const filteredAmeacas = filtrarAmeacas(ameacas, buscaAmeaca);
 
   return (
@@ -60,6 +61,9 @@ export function Cadastros() {
               )}
             </span>
             <div>
+              {m.origem_padrao && (
+                <button style={{ marginLeft: 8 }} onClick={() => setCloneMonster(m)}>Usar como base</button>
+              )}
               {!m.origem_padrao && (
                 <button aria-label={`excluir ${m.nome}`} style={{ marginLeft: 8 }} onClick={async () => { await deleteMonster(m.id); await carregarCadastros(); }}>excluir</button>
               )}
@@ -76,6 +80,18 @@ export function Cadastros() {
       {modal === "ameaca" && (
         <Modal titulo="Nova ameaça" onFechar={() => setModal(null)}>
           <AmeacaForm onSalvar={async (m) => { await upsertMonster(m); await carregarCadastros(); setModal(null); }} />
+        </Modal>
+      )}
+      {cloneMonster && (
+        <Modal titulo={`Clonar ${cloneMonster.nome}`} onFechar={() => setCloneMonster(null)}>
+          <AmeacaForm
+            initialMonster={cloneMonster}
+            onSalvar={async (m) => {
+              await upsertMonster(m);
+              await carregarCadastros();
+              setCloneMonster(null);
+            }}
+          />
         </Modal>
       )}
     </div>
@@ -106,9 +122,26 @@ function PjForm({ onSalvar }: { onSalvar: (p: Player) => void }) {
   );
 }
 
-function AmeacaForm({ onSalvar }: { onSalvar: (m: Monster) => void }) {
-  const [f, setF] = useState({ nome: "", pv: 1, defesa: 10, des: 0, nd: "", tipo: "", desloc: "", ataques: "", habilidades: "" });
+function AmeacaForm({ initialMonster, onSalvar }: { initialMonster?: Monster; onSalvar: (m: Monster) => void }) {
+  const serializeAtaques = (attacks?: Attack[]) => 
+    attacks ? attacks.map(a => `${a.nome}: ${a.texto}`).join("\n") : "";
+  const serializeHabilidades = (habs?: Habilidade[]) => 
+    habs ? habs.map(h => `${h.nome}: ${h.texto}`).join("\n") : "";
+
+  const [f, setF] = useState({
+    nome: initialMonster?.nome ?? "",
+    pv: initialMonster?.pv_max ?? 1,
+    defesa: initialMonster?.defesa ?? 10,
+    des: initialMonster?.init_bonus ?? 0,
+    nd: initialMonster?.nd ?? "",
+    tipo: initialMonster?.tipo ?? "",
+    desloc: initialMonster?.deslocamento ?? "",
+    ataques: serializeAtaques(initialMonster?.ataques),
+    habilidades: serializeHabilidades(initialMonster?.habilidades)
+  });
+  
   const up = (k: string, v: unknown) => setF({ ...f, [k]: v });
+  
   return (
     <div className="bestiary">
       <label>Nome <input aria-label="nome da ameaça" value={f.nome} onChange={(e) => up("nome", e.target.value)} /></label>
