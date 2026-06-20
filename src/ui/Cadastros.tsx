@@ -162,11 +162,15 @@ function AmeacaForm({ initialMonster, onSalvar }: { initialMonster?: Monster; on
           ...initialMonster,
           id: genId(),
           origem_padrao: false,
-          nome: f.nome.trim(), pv_max: f.pv, defesa: f.defesa, init_bonus: f.des,
-          ataques, habilidades,
-          ...(f.nd ? { nd: f.nd } : {}),
-          ...(f.tipo ? { tipo: f.tipo } : {}),
-          ...(f.desloc ? { deslocamento: f.desloc } : {}),
+          nome: f.nome.trim(),
+          pv_max: f.pv,
+          defesa: f.defesa,
+          init_bonus: f.des,
+          ataques,
+          habilidades,
+          nd: f.nd.trim() || undefined,
+          tipo: f.tipo.trim() || undefined,
+          deslocamento: f.desloc.trim() || undefined,
         };
         onSalvar(m);
       }}>Salvar ameaça</button>
