@@ -38,12 +38,13 @@ export function Montar() {
           <h3>Ameaças</h3>
           <input
             aria-label="buscar ameaça"
-            placeholder="Buscar..."
+            placeholder="Buscar por nome, tipo ou ND..."
             value={buscaAmeaca}
             onChange={(e) => setBuscaAmeaca(e.target.value)}
             style={{ padding: "4px 8px", width: "100%", marginBottom: 8, boxSizing: "border-box" }}
           />
           <ul>
+            {filteredAmeacas.length === 0 && <li className="empty">Nenhuma ameaça encontrada.</li>}
             {filteredAmeacas.map((m) => (
               <li key={m.id}>
                 <span>
