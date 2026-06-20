@@ -1,28 +1,33 @@
-import { useEffect, useState } from "react";
-import { Tracker } from "./ui/Tracker";
-import { EncounterBuilder } from "./ui/EncounterBuilder";
-import { Bestiary } from "./ui/Bestiary";
+import { useEffect } from "react";
+import { useApp } from "./store/app";
 import { useCombat } from "./store/combat";
+import { Cadastros } from "./ui/Cadastros";
+import { Montar } from "./ui/Montar";
+import { Iniciativa } from "./ui/Iniciativa";
+import { Board } from "./ui/Board";
 import "./App.css";
 
-type Painel = "builder" | "bestiary";
-
 export default function App() {
+  const fase = useApp((s) => s.fase);
+  const carregarCadastros = useApp((s) => s.carregarCadastros);
+  const irPara = useApp((s) => s.irPara);
   const loadActive = useCombat((s) => s.loadActive);
-  const [painel, setPainel] = useState<Painel>("builder");
 
-  useEffect(() => { void loadActive(); }, [loadActive]);
+  useEffect(() => {
+    carregarCadastros().catch(() => {});
+    loadActive()
+      .then(() => {
+        if (useCombat.getState().encounter) irPara("board");
+      })
+      .catch(() => {});
+  }, [carregarCadastros, loadActive, irPara]);
 
   return (
-    <div className="app">
-      <section className="painel-esq"><Tracker /></section>
-      <section className="painel-dir">
-        <nav className="tabs">
-          <button className={painel === "builder" ? "on" : ""} onClick={() => setPainel("builder")}>Combate</button>
-          <button className={painel === "bestiary" ? "on" : ""} onClick={() => setPainel("bestiary")}>Bestiário</button>
-        </nav>
-        {painel === "builder" ? <EncounterBuilder /> : <Bestiary />}
-      </section>
+    <div style={{ height: "100vh", overflowY: "auto", padding: 16 }}>
+      {fase === "cadastros" && <Cadastros />}
+      {fase === "montar" && <Montar />}
+      {fase === "iniciativa" && <Iniciativa />}
+      {fase === "board" && <Board />}
     </div>
   );
 }
