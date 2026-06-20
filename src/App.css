@@ -333,14 +333,15 @@
   background: var(--cor-superficie);
   border: 1px solid var(--cor-borda);
   border-radius: var(--raio);
+  min-height: 44px;
 }
 .builder li input {
   width: 80px;
 }
 .builder li button,
 .bestiary li button {
-  height: 36px;
-  padding: 0 12px;
+  min-height: 44px;
+  padding: 0 14px;
   font-size: 14px;
   background: var(--cor-superficie-2);
   color: var(--cor-texto-suave);
@@ -489,4 +490,51 @@
   overflow-y: auto;
   padding: 24px;
   box-sizing: border-box;
+}
+
+/* ===== VIEW CONTENT GRIDS ===== */
+.cadastros-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  max-width: 840px;
+}
+
+.montar-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  max-width: 840px;
+}
+
+.batalha-panel {
+  background: var(--cor-superficie-2);
+  border: 2px solid var(--ouro);
+  border-radius: var(--raio-card);
+  padding: 14px 16px;
+  max-width: 840px;
+  margin-top: 4px;
+}
+.batalha-panel h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  color: var(--ouro);
+}
+
+.board-grid {
+  display: grid;
+  grid-template-columns: 1fr 260px;
+  gap: 16px;
+  margin-top: 16px;
+  max-width: 960px;
+}
+
+@media (max-width: 768px) {
+  .cadastros-grid,
+  .montar-grid {
+    grid-template-columns: 1fr;
+  }
+  .board-grid {
+    grid-template-columns: 1fr;
+  }
 }

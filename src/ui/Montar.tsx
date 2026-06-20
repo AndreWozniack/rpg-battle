@@ -29,14 +29,7 @@ export function Montar() {
         <h2>Montar batalha</h2>
       </div>
 
-      <div
-        className="app"
-        style={{
-          height: "auto",
-          gridTemplateColumns: "1fr 1fr",
-          gap: 16,
-        }}
-      >
+      <div className="montar-grid">
         <div>
           <h3>Personagens</h3>
           <ul>
@@ -138,25 +131,28 @@ export function Montar() {
         </div>
       </div>
 
-      <h3>Na batalha ({selecionados.length})</h3>
+      <div className="batalha-panel">
+        <h3>🗡 Na batalha ({selecionados.length})</h3>
 
-      <ul>
-        {selecionados.map((c) => (
-          <li key={c.id}>
-            {c.nome_display}
+        <ul>
+          {selecionados.length === 0 && <li className="empty">Nenhum combatente adicionado.</li>}
+          {selecionados.map((c) => (
+            <li key={c.id}>
+              {c.nome_display}
 
-            <input
-              aria-label={`marcador ${c.id}`}
-              placeholder="miniatura"
-              value={c.marcador ?? ""}
-              onChange={(e) => setMarcador(c.id, e.target.value)}
-              style={{ width: 120 }}
-            />
+              <input
+                aria-label={`marcador ${c.id}`}
+                placeholder="miniatura"
+                value={c.marcador ?? ""}
+                onChange={(e) => setMarcador(c.id, e.target.value)}
+                style={{ width: 120 }}
+              />
 
-            <button onClick={() => removerSelecionado(c.id)}>remover</button>
-          </li>
-        ))}
-      </ul>
+              <button onClick={() => removerSelecionado(c.id)}>remover</button>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

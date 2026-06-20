@@ -27,47 +27,53 @@ export function Cadastros() {
         <h2>Cadastros</h2>
       </div>
 
-      <h3>Personagens</h3>
-      <button onClick={() => setModal("pj")}>+ Novo personagem</button>
-      <ul>
-        {players.length === 0 && <li className="empty">Nenhum PJ cadastrado.</li>}
-        {players.map((p) => (
-          <li key={p.id}>{p.nome} <span className="ini">Des +{p.init_bonus}</span></li>
-        ))}
-      </ul>
+      <div className="cadastros-grid">
+        <div>
+          <h3>Personagens</h3>
+          <button onClick={() => setModal("pj")}>+ Novo personagem</button>
+          <ul>
+            {players.length === 0 && <li className="empty">Nenhum PJ cadastrado.</li>}
+            {players.map((p) => (
+              <li key={p.id}>{p.nome} <span className="ini">Des +{p.init_bonus}</span></li>
+            ))}
+          </ul>
+        </div>
 
-      <h3>Ameaças</h3>
-      <div style={{ marginBottom: 8 }}>
-        <input
-          aria-label="buscar ameaça"
-          placeholder="Buscar por nome, tipo ou ND..."
-          value={buscaAmeaca}
-          onChange={(e) => setBuscaAmeaca(e.target.value)}
-          style={{ padding: "4px 8px", width: "100%", boxSizing: "border-box" }}
-        />
+        <div>
+          <h3>Ameaças</h3>
+          <div style={{ marginBottom: 8 }}>
+            <input
+              aria-label="buscar ameaça"
+              placeholder="Buscar por nome, tipo ou ND..."
+              value={buscaAmeaca}
+              onChange={(e) => setBuscaAmeaca(e.target.value)}
+              style={{ padding: "4px 8px", width: "100%", boxSizing: "border-box" }}
+            />
+          </div>
+          <button onClick={() => setModal("ameaca")}>+ Nova ameaça</button>
+          <ul>
+            {filteredAmeacas.length === 0 && <li className="empty">Nenhuma ameaça encontrada.</li>}
+            {filteredAmeacas.map((m) => (
+              <li key={m.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "4px 0" }}>
+                <span>
+                  {m.nome} <span className="ini">{m.nd ? `ND ${m.nd}` : ""}</span>
+                  {m.origem_padrao && (
+                    <span className="badge-padrao">Padrão</span>
+                  )}
+                </span>
+                <div>
+                  {m.origem_padrao && (
+                    <button aria-label={`Usar ${m.nome} como base`} style={{ marginLeft: 8 }} onClick={() => setCloneMonster(m)}>Usar como base</button>
+                  )}
+                  {!m.origem_padrao && (
+                    <button aria-label={`excluir ${m.nome}`} style={{ marginLeft: 8 }} onClick={async () => { await deleteMonster(m.id); await carregarCadastros(); }}>excluir</button>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
-      <button onClick={() => setModal("ameaca")}>+ Nova ameaça</button>
-      <ul>
-        {filteredAmeacas.length === 0 && <li className="empty">Nenhuma ameaça encontrada.</li>}
-        {filteredAmeacas.map((m) => (
-          <li key={m.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "4px 0" }}>
-            <span>
-              {m.nome} <span className="ini">{m.nd ? `ND ${m.nd}` : ""}</span>
-              {m.origem_padrao && (
-                <span className="badge-padrao">Padrão</span>
-              )}
-            </span>
-            <div>
-              {m.origem_padrao && (
-                <button aria-label={`Usar ${m.nome} como base`} style={{ marginLeft: 8 }} onClick={() => setCloneMonster(m)}>Usar como base</button>
-              )}
-              {!m.origem_padrao && (
-                <button aria-label={`excluir ${m.nome}`} style={{ marginLeft: 8 }} onClick={async () => { await deleteMonster(m.id); await carregarCadastros(); }}>excluir</button>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
 
       {modal === "pj" && (
         <Modal titulo="Novo personagem" onFechar={() => setModal(null)}>

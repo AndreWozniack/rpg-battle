@@ -34,7 +34,7 @@ export function Board() {
         ))}
       </div>
 
-      <div className="app" style={{ height: "auto", gridTemplateColumns: "1fr 260px", gap: 16, marginTop: 16 }}>
+      <div className="board-grid">
         <div>
           {atual && <FichaAtual c={atual} onDamage={(n) => damage(atual.id, n)} onHeal={(n) => heal(atual.id, n)} onToggleCond={(nome) => toggleCond(atual.id, { nome })} onRemove={() => removeCombatant(atual.id)} />}
 
