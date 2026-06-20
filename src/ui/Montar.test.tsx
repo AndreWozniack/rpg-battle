@@ -15,7 +15,7 @@ beforeEach(() => {
 describe("Montar", () => {
   it("adiciona PJ ao draft", () => {
     render(<Montar />);
-    fireEvent.click(screen.getByText(/adicionar Davi/i));
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar" }));
     expect(useApp.getState().selecionados).toHaveLength(1);
   });
   
