@@ -1,10 +1,13 @@
 import { useEffect } from "react";
 import { useApp } from "./store/app";
 import { useCombat } from "./store/combat";
+
 import { Cadastros } from "./ui/Cadastros";
 import { Montar } from "./ui/Montar";
 import { Iniciativa } from "./ui/Iniciativa";
 import { Board } from "./ui/Board";
+import { Sidebar } from "./ui/Sidebar";
+
 import "./App.css";
 
 export default function App() {
@@ -23,11 +26,15 @@ export default function App() {
   }, [carregarCadastros, loadActive, irPara]);
 
   return (
-    <div style={{ height: "100vh", overflowY: "auto", padding: 16 }}>
-      {fase === "cadastros" && <Cadastros />}
-      {fase === "montar" && <Montar />}
-      {fase === "iniciativa" && <Iniciativa />}
-      {fase === "board" && <Board />}
+    <div className="app-container">
+      <Sidebar atual={fase} navegar={irPara} />
+
+      <main className="view-viewport">
+        {fase === "cadastros" && <Cadastros />}
+        {fase === "montar" && <Montar />}
+        {fase === "iniciativa" && <Iniciativa />}
+        {fase === "board" && <Board />}
+      </main>
     </div>
   );
 }

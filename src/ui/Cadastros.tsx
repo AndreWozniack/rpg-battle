@@ -15,7 +15,7 @@ function parseLinhas(txt: string): { nome: string; texto: string }[] {
 }
 
 export function Cadastros() {
-  const { players, ameacas, carregarCadastros, irPara } = useApp();
+  const { players, ameacas, carregarCadastros } = useApp();
   const [modal, setModal] = useState<null | "pj" | "ameaca">(null);
   const [buscaAmeaca, setBuscaAmeaca] = useState("");
   const [cloneMonster, setCloneMonster] = useState<Monster | null>(null);
@@ -25,9 +25,6 @@ export function Cadastros() {
     <div className="builder">
       <div className="tracker-head">
         <h2>Cadastros</h2>
-        <div className="turn-ctl">
-          <button onClick={() => irPara("montar")}>Montar batalha ▶</button>
-        </div>
       </div>
 
       <h3>Personagens</h3>

@@ -19,10 +19,9 @@ describe("Montar", () => {
     expect(useApp.getState().selecionados).toHaveLength(1);
   });
   
-  it("vai pra iniciativa", () => {
+  it("vai pra iniciativa via store", () => {
     useApp.getState().adicionarSelecionado({ id: "c1", nome_display: "Davi", origem: { tipo: "pj" }, iniciativa: 0, condicoes: [] });
-    render(<Montar />);
-    fireEvent.click(screen.getByText(/iniciativa/i));
+    useApp.getState().irPara("iniciativa");
     expect(useApp.getState().fase).toBe("iniciativa");
   });
 

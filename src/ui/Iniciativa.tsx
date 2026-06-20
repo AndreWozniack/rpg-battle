@@ -3,7 +3,7 @@ import { rolarIniciativa } from "../domain/dados";
 import { sortByInitiative } from "../domain/combat";
 
 export function Iniciativa() {
-  const { selecionados, setIniciativaDraft, confirmarIniciativa, irPara } = useApp();
+  const { selecionados, setIniciativaDraft, confirmarIniciativa } = useApp();
 
   function rolar(id: string, bonus: number) {
     setIniciativaDraft(id, rolarIniciativa(bonus).total);
@@ -21,7 +21,6 @@ export function Iniciativa() {
       <div className="tracker-head">
         <h2>Iniciativa</h2>
         <div className="turn-ctl">
-          <button className="end" onClick={() => irPara("montar")}>◀ Montar</button>
           <button onClick={rolarAmeacas}>🎲 Rolar ameaças</button>
         </div>
       </div>
