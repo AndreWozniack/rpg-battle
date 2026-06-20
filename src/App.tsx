@@ -1,0 +1,33 @@
+import { useEffect } from "react";
+import { useApp } from "./store/app";
+import { useCombat } from "./store/combat";
+import { Cadastros } from "./ui/Cadastros";
+import { Montar } from "./ui/Montar";
+import { Iniciativa } from "./ui/Iniciativa";
+import { Board } from "./ui/Board";
+import "./App.css";
+
+export default function App() {
+  const fase = useApp((s) => s.fase);
+  const carregarCadastros = useApp((s) => s.carregarCadastros);
+  const irPara = useApp((s) => s.irPara);
+  const loadActive = useCombat((s) => s.loadActive);
+
+  useEffect(() => {
+    carregarCadastros().catch(() => {});
+    loadActive()
+      .then(() => {
+        if (useCombat.getState().encounter) irPara("board");
+      })
+      .catch(() => {});
+  }, [carregarCadastros, loadActive, irPara]);
+
+  return (
+    <div style={{ height: "100vh", overflowY: "auto", padding: 16 }}>
+      {fase === "cadastros" && <Cadastros />}
+      {fase === "montar" && <Montar />}
+      {fase === "iniciativa" && <Iniciativa />}
+      {fase === "board" && <Board />}
+    </div>
+  );
+}

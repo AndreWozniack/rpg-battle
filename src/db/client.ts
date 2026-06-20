@@ -1,0 +1,53 @@
+import Database from "@tauri-apps/plugin-sql";
+import { AMEACAS_PADRAO } from "./seed";
+import { monsterToRow } from "./mappers";
+
+let dbPromise: Promise<Database> | null = null;
+
+const SCHEMA = `
+CREATE TABLE IF NOT EXISTS monsters (
+  id TEXT PRIMARY KEY,
+  nome TEXT NOT NULL,
+  pv_max INTEGER NOT NULL,
+  defesa INTEGER NOT NULL,
+  init_bonus INTEGER NOT NULL DEFAULT 0,
+  pm_max INTEGER,
+  ataques TEXT NOT NULL DEFAULT '[]',
+  notas TEXT,
+  ficha TEXT NOT NULL DEFAULT '{}'
+);
+CREATE TABLE IF NOT EXISTS players (
+  id TEXT PRIMARY KEY,
+  nome TEXT NOT NULL,
+  init_bonus INTEGER NOT NULL DEFAULT 0,
+  ficha TEXT NOT NULL DEFAULT '{}'
+);
+CREATE TABLE IF NOT EXISTS encounters (
+  id TEXT PRIMARY KEY,
+  nome TEXT,
+  rodada INTEGER NOT NULL DEFAULT 1,
+  turno_atual_idx INTEGER NOT NULL DEFAULT 0,
+  ativo INTEGER NOT NULL DEFAULT 1,
+  data TEXT NOT NULL DEFAULT '[]'
+);
+`;
+
+export async function getDb(): Promise<Database> {
+  if (!dbPromise) {
+    dbPromise = (async () => {
+      const db = await Database.load("sqlite:rpgbattle.db");
+      await db.execute(SCHEMA);
+      for (const m of AMEACAS_PADRAO) {
+        const r = monsterToRow(m);
+        await db.execute(
+          `INSERT INTO monsters (id, nome, pv_max, defesa, init_bonus, pm_max, ataques, notas, ficha)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+           ON CONFLICT(id) DO NOTHING`,
+          [r.id, r.nome, r.pv_max, r.defesa, r.init_bonus, r.pm_max, r.ataques, r.notas, r.ficha],
+        );
+      }
+      return db;
+    })();
+  }
+  return dbPromise;
+}

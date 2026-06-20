@@ -1,0 +1,119 @@
+import { create } from "zustand";
+import type { Combatant, Encounter, ConditionTag } from "../domain/types";
+import {
+  sortByInitiative, nextTurn, prevTurn, applyDamage, applyHeal, toggleCondition,
+} from "../domain/combat";
+import { saveEncounter, loadActiveEncounter, clearActiveEncounter } from "../db/encounter";
+
+const genId = () => crypto.randomUUID();
+
+type CombatState = {
+  encounter: Encounter | null;
+  startEncounter: (combatants: Combatant[], nome?: string) => void;
+  next: () => void;
+  prev: () => void;
+  damage: (id: string, amount: number) => void;
+  heal: (id: string, amount: number) => void;
+  toggleCond: (id: string, cond: ConditionTag) => void;
+  setIniciativa: (id: string, value: number) => void;
+  removeCombatant: (id: string) => void;
+  endEncounter: () => void;
+  loadActive: () => Promise<void>;
+};
+
+function persist(e: Encounter | null) {
+  if (e) saveEncounter(e).catch((err) => console.error("Falha ao salvar combate:", err));
+}
+
+function mutateCombatant(e: Encounter, id: string, fn: (c: Combatant) => Combatant): Encounter {
+  return { ...e, combatants: e.combatants.map((c) => (c.id === id ? fn(c) : c)) };
+}
+
+export const useCombat = create<CombatState>((set, get) => ({
+  encounter: null,
+
+  startEncounter: (combatants, nome) => {
+    const e: Encounter = {
+      id: genId(), nome, rodada: 1, turno_atual_idx: 0,
+      combatants: sortByInitiative(combatants),
+    };
+    set({ encounter: e });
+    persist(e);
+  },
+
+  next: () => {
+    const e = get().encounter;
+    if (!e) return;
+    const out = nextTurn(e);
+    set({ encounter: out });
+    persist(out);
+  },
+
+  prev: () => {
+    const e = get().encounter;
+    if (!e) return;
+    const out = prevTurn(e);
+    set({ encounter: out });
+    persist(out);
+  },
+
+  damage: (id, amount) => {
+    const e = get().encounter;
+    if (!e) return;
+    const out = mutateCombatant(e, id, (c) => applyDamage(c, amount));
+    set({ encounter: out });
+    persist(out);
+  },
+
+  heal: (id, amount) => {
+    const e = get().encounter;
+    if (!e) return;
+    const out = mutateCombatant(e, id, (c) => applyHeal(c, amount));
+    set({ encounter: out });
+    persist(out);
+  },
+
+  toggleCond: (id, cond) => {
+    const e = get().encounter;
+    if (!e) return;
+    const out = mutateCombatant(e, id, (c) => toggleCondition(c, cond));
+    set({ encounter: out });
+    persist(out);
+  },
+
+  setIniciativa: (id, value) => {
+    const e = get().encounter;
+    if (!e) return;
+    const activeId = e.combatants[e.turno_atual_idx]?.id;
+    const updated = mutateCombatant(e, id, (c) => ({ ...c, iniciativa: value }));
+    const combatants = sortByInitiative(updated.combatants);
+    const turno_atual_idx = Math.max(0, combatants.findIndex((c) => c.id === activeId));
+    const out = { ...updated, combatants, turno_atual_idx };
+    set({ encounter: out });
+    persist(out);
+  },
+
+  removeCombatant: (id) => {
+    const e = get().encounter;
+    if (!e) return;
+    const activeId = e.combatants[e.turno_atual_idx]?.id;
+    const combatants = e.combatants.filter((c) => c.id !== id);
+    const idx =
+      activeId === id
+        ? Math.min(e.turno_atual_idx, Math.max(0, combatants.length - 1))
+        : Math.max(0, combatants.findIndex((c) => c.id === activeId));
+    const out = { ...e, combatants, turno_atual_idx: idx };
+    set({ encounter: out });
+    persist(out);
+  },
+
+  endEncounter: () => {
+    set({ encounter: null });
+    void clearActiveEncounter();
+  },
+
+  loadActive: async () => {
+    const e = await loadActiveEncounter();
+    set({ encounter: e });
+  },
+}));
