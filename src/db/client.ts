@@ -11,7 +11,14 @@ CREATE TABLE IF NOT EXISTS monsters (
   init_bonus INTEGER NOT NULL DEFAULT 0,
   pm_max INTEGER,
   ataques TEXT NOT NULL DEFAULT '[]',
-  notas TEXT
+  notas TEXT,
+  ficha TEXT NOT NULL DEFAULT '{}'
+);
+CREATE TABLE IF NOT EXISTS players (
+  id TEXT PRIMARY KEY,
+  nome TEXT NOT NULL,
+  init_bonus INTEGER NOT NULL DEFAULT 0,
+  ficha TEXT NOT NULL DEFAULT '{}'
 );
 CREATE TABLE IF NOT EXISTS encounters (
   id TEXT PRIMARY KEY,
