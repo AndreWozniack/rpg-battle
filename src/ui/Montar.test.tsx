@@ -28,13 +28,25 @@ describe("Montar", () => {
 
   it("filtra as ameaças pelo input de busca", () => {
     render(<Montar />);
-    const input = screen.getByPlaceholderText(/buscar por nome/i);
+    const input = screen.getByRole("textbox", { name: /buscar ameaça/i });
+    
+    // Foca no input para fazer a lista aparecer
+    fireEvent.focus(input);
+    
     // Inicialmente o Goblin deve estar visível
+    expect(screen.getByText("Goblin")).toBeInTheDocument();
+    
+    // Digita um termo que bate para testar correspondência positiva
+    fireEvent.change(input, { target: { value: "gob" } });
     expect(screen.getByText("Goblin")).toBeInTheDocument();
     
     // Digita um termo que não bate
     fireEvent.change(input, { target: { value: "Dragão" } });
     expect(screen.queryByText("Goblin")).not.toBeInTheDocument();
     expect(screen.getByText(/nenhuma ameaça encontrada/i)).toBeInTheDocument();
+
+    // Limpa a busca para confirmar restauração da lista
+    fireEvent.change(input, { target: { value: "" } });
+    expect(screen.getByText("Goblin")).toBeInTheDocument();
   });
 });

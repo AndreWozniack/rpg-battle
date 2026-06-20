@@ -9,6 +9,7 @@ export function Montar() {
   const { players, ameacas, selecionados, adicionarSelecionado, removerSelecionado, setMarcador, irPara } = useApp();
   const [qtd, setQtd] = useState<Record<string, number>>({});
   const [buscaAmeaca, setBuscaAmeaca] = useState("");
+  const [showOptions, setShowOptions] = useState(false);
 
   const filteredAmeacas = filtrarAmeacas(ameacas, buscaAmeaca);
 
@@ -34,7 +35,14 @@ export function Montar() {
             ))}
           </ul>
         </div>
-        <div>
+        <div
+          onFocus={() => setShowOptions(true)}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) {
+              setShowOptions(false);
+            }
+          }}
+        >
           <h3>Ameaças</h3>
           <input
             aria-label="buscar ameaça"
@@ -43,24 +51,26 @@ export function Montar() {
             onChange={(e) => setBuscaAmeaca(e.target.value)}
             style={{ padding: "4px 8px", width: "100%", marginBottom: 8, boxSizing: "border-box" }}
           />
-          <ul>
-            {filteredAmeacas.length === 0 && <li className="empty">Nenhuma ameaça encontrada.</li>}
-            {filteredAmeacas.map((m) => (
-              <li key={m.id}>
-                <span>
-                  {m.nome}
-                  {m.origem_padrao && (
-                    <span className="badge-padrao">Padrão</span>
-                  )}
-                </span>
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <input aria-label={`qtd ${m.nome}`} type="number" min={1} value={qtd[m.id] ?? 1}
-                    onChange={(e) => setQtd({ ...qtd, [m.id]: Math.max(1, Number(e.target.value) || 1) })} style={{ width: 64 }} />
-                  <button onClick={() => spawn(m, qtd[m.id] ?? 1, genId).forEach(adicionarSelecionado)}>adicionar {m.nome}</button>
-                </div>
-              </li>
-            ))}
-          </ul>
+          {showOptions && (
+            <ul>
+              {filteredAmeacas.length === 0 && <li className="empty">Nenhuma ameaça encontrada.</li>}
+              {filteredAmeacas.map((m) => (
+                <li key={m.id}>
+                  <span>
+                    {m.nome}
+                    {m.origem_padrao && (
+                      <span className="badge-padrao">Padrão</span>
+                    )}
+                  </span>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <input aria-label={`qtd ${m.nome}`} type="number" min={1} value={qtd[m.id] ?? 1}
+                      onChange={(e) => setQtd({ ...qtd, [m.id]: Math.max(1, Number(e.target.value) || 1) })} style={{ width: 64 }} />
+                    <button onClick={() => spawn(m, qtd[m.id] ?? 1, genId).forEach(adicionarSelecionado)}>adicionar {m.nome}</button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
 
