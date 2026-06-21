@@ -2,10 +2,12 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, act } from "@testing-library/react";
 
 const upsertPlayer = vi.fn().mockResolvedValue(undefined);
+const deletePlayer = vi.fn().mockResolvedValue(undefined);
 
 vi.mock("../db/players", () => ({
   listPlayers: vi.fn().mockResolvedValue([]),
   upsertPlayer: (...a: unknown[]) => upsertPlayer(...a),
+  deletePlayer: (...a: unknown[]) => deletePlayer(...a),
 }));
 vi.mock("../db/bestiary", () => ({
   listMonsters: vi.fn().mockResolvedValue([]),
@@ -24,12 +26,14 @@ import { Personagens } from "./Personagens";
 import { useApp } from "../store/app";
 
 beforeEach(() => {
+  vi.spyOn(window, "confirm").mockReturnValue(true);
   useApp.setState({
     players: [
       { id: "p1", nome: "Davi", init_bonus: 5, pv_max: 40, defesa: 22 },
     ],
   });
   upsertPlayer.mockClear();
+  deletePlayer.mockClear();
 });
 
 describe("Personagens", () => {
@@ -98,5 +102,30 @@ describe("Personagens", () => {
         habilidades: [{ nome: "Golpe Especial", texto: "1x/cena" }],
       })
     );
+  });
+
+  it("edita um PJ existente mantendo o id", async () => {
+    render(<Personagens />);
+
+    fireEvent.click(screen.getByRole("button", { name: /editar davi/i }));
+    expect(screen.getByLabelText(/nome do PJ/i)).toHaveValue("Davi");
+
+    fireEvent.change(screen.getByLabelText(/nome do PJ/i), { target: { value: "David" } });
+
+    await act(async () => {
+      fireEvent.click(screen.getByText(/Salvar PJ/i));
+    });
+
+    expect(upsertPlayer).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "p1", nome: "David" })
+    );
+  });
+
+  it("exclui um PJ", async () => {
+    render(<Personagens />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /excluir davi/i }));
+    });
+    expect(deletePlayer).toHaveBeenCalledWith("p1");
   });
 });

@@ -26,6 +26,7 @@ import { Bestiario } from "./Bestiario";
 import { useApp } from "../store/app";
 
 beforeEach(() => {
+  vi.spyOn(window, "confirm").mockReturnValue(true);
   useApp.setState({
     ameacas: [
       { id: "m1", nome: "Goblin", pv_max: 9, defesa: 14, init_bonus: 3, ataques: [], origem_padrao: true },
@@ -71,5 +72,23 @@ describe("Bestiario", () => {
       fireEvent.click(screen.getByText("Salvar ameaça"));
     });
     expect(upsertMonster).toHaveBeenCalled();
+    expect(upsertMonster.mock.calls[0][0].id).not.toBe("m1");
+  });
+
+  it("edita uma ameaça customizada mantendo o id", async () => {
+    render(<Bestiario />);
+    fireEvent.click(screen.getByRole("button", { name: /editar dragão/i }));
+    expect(screen.getByText("Editar Dragão")).toBeInTheDocument();
+    expect(screen.getByLabelText(/nome da ameaça/i)).toHaveValue("Dragão");
+
+    fireEvent.change(screen.getByLabelText(/nome da ameaça/i), { target: { value: "Dragão Ancião" } });
+
+    await act(async () => {
+      fireEvent.click(screen.getByText("Salvar ameaça"));
+    });
+
+    expect(upsertMonster).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "m2", nome: "Dragão Ancião" })
+    );
   });
 });
