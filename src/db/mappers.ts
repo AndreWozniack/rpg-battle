@@ -1,4 +1,4 @@
-import type { Monster, Encounter, Combatant, Player, Attack, Habilidade } from "../domain/types";
+import type { Monster, Encounter, Combatant, Player, Attack, Habilidade, Sessao } from "../domain/types";
 
 type FichaMonstro = {
   nd?: string; tipo?: string; tamanho?: string; deslocamento?: string;
@@ -46,14 +46,20 @@ export function rowToMonster(r: MonsterRow): Monster {
 }
 
 type FichaPlayer = {
-  nivel?: number; pv_max?: number; defesa?: number; ataques?: Attack[]; notas?: string;
+  nivel?: number; pv_max?: number; pm_max?: number; defesa?: number;
+  fort?: number; ref?: number; von?: number;
+  imunidades?: string; resistencias?: string; pericias?: string;
+  ataques?: Attack[]; habilidades?: Habilidade[]; notas?: string;
 };
 
 export type PlayerRow = {
   id: string; nome: string; init_bonus: number; ficha: string;
 };
 
-const PLAYER_KEYS: (keyof FichaPlayer)[] = ["nivel", "pv_max", "defesa", "ataques", "notas"];
+const PLAYER_KEYS: (keyof FichaPlayer)[] = [
+  "nivel", "pv_max", "pm_max", "defesa", "fort", "ref", "von",
+  "imunidades", "resistencias", "pericias", "ataques", "habilidades", "notas",
+];
 
 export function playerToRow(p: Player): PlayerRow {
   const ficha: FichaPlayer = {};
@@ -74,23 +80,34 @@ export function rowToPlayer(r: PlayerRow): Player {
 }
 
 export type EncounterRow = {
-  id: string; nome: string | null; rodada: number; turno_atual_idx: number;
-  ativo: number; data: string;
+  id: string; sessao_id: string; nome: string | null; status: string;
+  rodada: number; turno_atual_idx: number; data: string;
 };
 
 export function encounterToRow(e: Encounter): EncounterRow {
   return {
-    id: e.id, nome: e.nome ?? null, rodada: e.rodada,
-    turno_atual_idx: e.turno_atual_idx, ativo: 1,
+    id: e.id, sessao_id: e.sessao_id, nome: e.nome ?? null, status: e.status,
+    rodada: e.rodada, turno_atual_idx: e.turno_atual_idx,
     data: JSON.stringify(e.combatants),
   };
 }
 
 export function rowToEncounter(r: EncounterRow): Encounter {
   const e: Encounter = {
-    id: r.id, rodada: r.rodada, turno_atual_idx: r.turno_atual_idx,
+    id: r.id, sessao_id: r.sessao_id, status: r.status as Encounter["status"],
+    rodada: r.rodada, turno_atual_idx: r.turno_atual_idx,
     combatants: JSON.parse(r.data) as Combatant[],
   };
   if (r.nome !== null) e.nome = r.nome;
   return e;
+}
+
+export type SessaoRow = { id: string; nome: string; data: string };
+
+export function sessaoToRow(s: Sessao): SessaoRow {
+  return { id: s.id, nome: s.nome, data: s.data };
+}
+
+export function rowToSessao(r: SessaoRow): Sessao {
+  return { id: r.id, nome: r.nome, data: r.data };
 }

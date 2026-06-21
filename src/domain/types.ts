@@ -30,8 +30,16 @@ export type Player = {
   nivel?: number;
   init_bonus: number;
   pv_max?: number;
+  pm_max?: number;
   defesa?: number;
+  fort?: number;
+  ref?: number;
+  von?: number;
+  imunidades?: string;
+  resistencias?: string;
+  pericias?: string;
   ataques?: Attack[];
+  habilidades?: Habilidade[];
   notas?: string;
 };
 
@@ -51,6 +59,8 @@ export type Combatant = {
   marcador?: string;
   pv_atual?: number;
   pv_max?: number;
+  pm_atual?: number;
+  pm_max?: number;
   defesa?: number;
   ataques?: Attack[];
   habilidades?: Habilidade[];
@@ -67,10 +77,20 @@ export type Combatant = {
   condicoes: ConditionTag[];
 };
 
+export type EncontroStatus = "planejado" | "ativo" | "finalizado";
+
 export type Encounter = {
   id: string;
+  sessao_id: string;
   nome?: string;
+  status: EncontroStatus;
   rodada: number;
   turno_atual_idx: number;
   combatants: Combatant[];
+};
+
+export type Sessao = {
+  id: string;
+  nome: string;
+  data: string;
 };
