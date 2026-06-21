@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { rowToMonster, monsterToRow, rowToEncounter, encounterToRow, rowToPlayer, playerToRow } from "./mappers";
-import type { Monster, Encounter, Player } from "../domain/types";
+import { rowToMonster, monsterToRow, rowToEncounter, encounterToRow, rowToPlayer, playerToRow, rowToSessao, sessaoToRow } from "./mappers";
+import type { Monster, Encounter, Player, Sessao } from "../domain/types";
 
 const monster: Monster = {
   id: "m1", nome: "Goblin", pv_max: 9, defesa: 14, init_bonus: 3,
@@ -27,17 +27,21 @@ describe("monster mappers", () => {
 
 const player: Player = {
   id: "p1", nome: "Arsenal", nivel: 3, init_bonus: 5,
-  pv_max: 45, defesa: 19, ataques: [{ nome: "Espada", texto: "+8" }], notas: "",
+  pv_max: 45, pm_max: 12, defesa: 19, fort: 4, ref: 6, von: 2,
+  imunidades: "", resistencias: "frio 5", pericias: "Luta +9",
+  ataques: [{ nome: "Espada", texto: "+8" }],
+  habilidades: [{ nome: "Ataque Especial", texto: "1x/cena" }],
+  notas: "",
 };
 
 describe("player mappers", () => {
-  it("round-trip player -> row -> player", () => {
+  it("round-trip player -> row -> player (ficha rica)", () => {
     expect(rowToPlayer(playerToRow(player))).toEqual(player);
   });
 });
 
 const encounter: Encounter = {
-  id: "e1", nome: "Emboscada", rodada: 2, turno_atual_idx: 1,
+  id: "e1", sessao_id: "s1", nome: "Emboscada", status: "ativo", rodada: 2, turno_atual_idx: 1,
   combatants: [
     { id: "c1", nome_display: "Goblin 1", origem: { tipo: "bestiary", monster_id: "m1" },
       iniciativa: 12, init_bonus: 3, marcador: "vermelho 1", pv_atual: 5, pv_max: 9, defesa: 14, ataques: [], condicoes: [{ nome: "Caído" }] },
@@ -47,5 +51,13 @@ const encounter: Encounter = {
 describe("encounter mappers", () => {
   it("round-trip encounter -> row -> encounter", () => {
     expect(rowToEncounter(encounterToRow(encounter))).toEqual(encounter);
+  });
+});
+
+const sessao: Sessao = { id: "s1", nome: "Sessão 12", data: "2026-06-20" };
+
+describe("sessao mappers", () => {
+  it("round-trip sessao -> row -> sessao", () => {
+    expect(rowToSessao(sessaoToRow(sessao))).toEqual(sessao);
   });
 });

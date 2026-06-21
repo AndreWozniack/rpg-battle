@@ -1,28 +1,30 @@
 import { create } from "zustand";
 import type { Combatant, Encounter, ConditionTag } from "../domain/types";
 import {
-  sortByInitiative, nextTurn, prevTurn, applyDamage, applyHeal, toggleCondition,
+  sortByInitiative, nextTurn, prevTurn, applyDamage, applyHeal, applyMana, toggleCondition, setConditionRounds,
 } from "../domain/combat";
-import { saveEncounter, loadActiveEncounter, clearActiveEncounter } from "../db/encounter";
+import { saveEncounter, loadEncontroAtivo } from "../db/encounter";
 
-const genId = () => crypto.randomUUID();
+type IniciarParams = { id: string; sessao_id: string; nome?: string; combatants: Combatant[] };
 
 type CombatState = {
   encounter: Encounter | null;
-  startEncounter: (combatants: Combatant[], nome?: string) => void;
+  iniciar: (params: IniciarParams) => void;
   next: () => void;
   prev: () => void;
   damage: (id: string, amount: number) => void;
   heal: (id: string, amount: number) => void;
+  mana: (id: string, amount: number) => void;
   toggleCond: (id: string, cond: ConditionTag) => void;
+  setCondRodadas: (id: string, nome: string, rodadas: number) => void;
   setIniciativa: (id: string, value: number) => void;
   removeCombatant: (id: string) => void;
-  endEncounter: () => void;
-  loadActive: () => Promise<void>;
+  finalizar: () => void;
+  loadAtivo: () => Promise<void>;
 };
 
 function persist(e: Encounter | null) {
-  if (e) saveEncounter(e).catch((err) => console.error("Falha ao salvar combate:", err));
+  if (e) saveEncounter(e).catch((err) => console.error("Falha ao salvar encontro:", err));
 }
 
 function mutateCombatant(e: Encounter, id: string, fn: (c: Combatant) => Combatant): Encounter {
@@ -32,9 +34,9 @@ function mutateCombatant(e: Encounter, id: string, fn: (c: Combatant) => Combata
 export const useCombat = create<CombatState>((set, get) => ({
   encounter: null,
 
-  startEncounter: (combatants, nome) => {
+  iniciar: ({ id, sessao_id, nome, combatants }) => {
     const e: Encounter = {
-      id: genId(), nome, rodada: 1, turno_atual_idx: 0,
+      id, sessao_id, nome, status: "ativo", rodada: 1, turno_atual_idx: 0,
       combatants: sortByInitiative(combatants),
     };
     set({ encounter: e });
@@ -73,10 +75,26 @@ export const useCombat = create<CombatState>((set, get) => ({
     persist(out);
   },
 
+  mana: (id, amount) => {
+    const e = get().encounter;
+    if (!e) return;
+    const out = mutateCombatant(e, id, (c) => applyMana(c, amount));
+    set({ encounter: out });
+    persist(out);
+  },
+
   toggleCond: (id, cond) => {
     const e = get().encounter;
     if (!e) return;
     const out = mutateCombatant(e, id, (c) => toggleCondition(c, cond));
+    set({ encounter: out });
+    persist(out);
+  },
+
+  setCondRodadas: (id, nome, rodadas) => {
+    const e = get().encounter;
+    if (!e) return;
+    const out = mutateCombatant(e, id, (c) => setConditionRounds(c, nome, rodadas));
     set({ encounter: out });
     persist(out);
   },
@@ -107,13 +125,15 @@ export const useCombat = create<CombatState>((set, get) => ({
     persist(out);
   },
 
-  endEncounter: () => {
+  finalizar: () => {
+    const e = get().encounter;
+    if (!e) return;
+    persist({ ...e, status: "finalizado" });
     set({ encounter: null });
-    void clearActiveEncounter();
   },
 
-  loadActive: async () => {
-    const e = await loadActiveEncounter();
+  loadAtivo: async () => {
+    const e = await loadEncontroAtivo();
     set({ encounter: e });
   },
 }));

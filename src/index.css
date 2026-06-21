@@ -1,33 +1,44 @@
 @import "tailwindcss";
 
 @theme {
-  --color-fundo: #17100e;
-  --color-superficie: #1c1513;
-  --color-superficie-2: #211513;
-  --color-borda: #4a2a2a;
-  --color-borda-forte: #7a2a2a;
-  --color-rubi: #b3122e;
-  --color-rubi-escuro: #5e1414;
-  --color-ouro: #e7c45a;
-  --color-verde: #1d5b3a;
-  --color-verde-borda: #2f8a59;
-  --color-texto: #e8ddd2;
-  --color-texto-suave: #c9b8a8;
-  --color-perigo: #e24b4a;
+  --color-fundo: #e8ddbd;
+  --color-superficie: #f3ead0;
+  --color-superficie-2: #ecdfb4;
+  --color-input-bg: #fbf6e9;
+  --color-borda: #c7ab6e;
+  --color-borda-forte: #9c7b3a;
+  --color-rubi: #8e1c2b;
+  --color-rubi-escuro: #5c1019;
+  --color-ouro: #7a5212;
+  --color-verde: #2f6b3f;
+  --color-verde-borda: #4f8f5f;
+  --color-texto: #2b2014;
+  --color-texto-suave: #6b5a3f;
+  --color-perigo: #a3312b;
+  --color-azul: #2b5fa3;
+  --color-azul-borda: #4f7fbf;
+  --color-destaque: #f0d99a;
+  --color-destaque-borda: #c9a23a;
   --font-display: "Cinzel", Georgia, serif;
   --radius-card: 10px;
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
   margin: 0;
-  background: var(--color-fundo);
   color: var(--color-texto);
   font-family: system-ui, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
+  background-color: var(--color-fundo);
+  background-image:
+    radial-gradient(ellipse at top left, rgba(255, 252, 240, 0.5), transparent 55%),
+    radial-gradient(ellipse at bottom right, rgba(110, 80, 30, 0.18), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-blend-mode: normal, multiply, multiply;
+  background-attachment: fixed;
 }
 
 #root {

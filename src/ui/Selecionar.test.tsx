@@ -1,32 +1,34 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { Montar } from "./Montar";
+import { Selecionar } from "./Selecionar";
 import { useApp } from "../store/app";
 
 beforeEach(() => {
   useApp.setState({
-    fase: "montar",
+    tela: "selecionar",
+    encontroRascunhoId: "e1",
+    sessaoAtualId: "s1",
     selecionados: [],
     players: [{ id: "p1", nome: "Davi", init_bonus: 5, pv_max: 40, defesa: 22 }],
     ameacas: [{ id: "m1", nome: "Goblin", pv_max: 9, defesa: 14, init_bonus: 3, ataques: [] }],
   });
 });
 
-describe("Montar", () => {
+describe("Selecionar", () => {
   it("adiciona PJ ao draft", () => {
-    render(<Montar />);
+    render(<Selecionar />);
     fireEvent.click(screen.getByRole("button", { name: "Adicionar" }));
     expect(useApp.getState().selecionados).toHaveLength(1);
   });
   
   it("vai pra iniciativa via store", () => {
     useApp.getState().adicionarSelecionado({ id: "c1", nome_display: "Davi", origem: { tipo: "pj" }, iniciativa: 0, condicoes: [] });
-    useApp.getState().irPara("iniciativa");
-    expect(useApp.getState().fase).toBe("iniciativa");
+    useApp.getState().navegar("iniciativa");
+    expect(useApp.getState().tela).toBe("iniciativa");
   });
 
   it("filtra as ameaças pelo input de busca", () => {
-    render(<Montar />);
+    render(<Selecionar />);
     const input = screen.getByRole("textbox", { name: /buscar ameaça/i });
     
     // Foca no input para fazer a lista aparecer

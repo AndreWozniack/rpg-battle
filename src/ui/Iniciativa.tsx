@@ -4,7 +4,7 @@ import { sortByInitiative } from "../domain/combat";
 import { Button, NumberInput, StatLabel, CondTag } from "./components";
 
 export function Iniciativa() {
-  const { selecionados, setIniciativaDraft, confirmarIniciativa } = useApp();
+  const { selecionados, setIniciativaDraft, confirmarIniciativa, navegar } = useApp();
 
   function rolar(id: string, bonus: number) {
     setIniciativaDraft(id, rolarIniciativa(bonus).total);
@@ -20,7 +20,10 @@ export function Iniciativa() {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
-        <h2 className="text-[22px] text-ouro tracking-wide">Iniciativa</h2>
+        <div className="flex items-center gap-3">
+          <Button onClick={() => navegar("selecionar")}>← Voltar</Button>
+          <h2 className="text-[22px] text-ouro tracking-wide">Iniciativa</h2>
+        </div>
         <Button variant="rubi" onClick={rolarAmeacas}>
           🎲 Rolar ameaças
         </Button>
@@ -29,7 +32,7 @@ export function Iniciativa() {
       <ul className="list-none m-0 p-0 flex flex-col gap-2">
         {selecionados.map((c) => (
           <li key={c.id} className="flex items-center gap-2.5">
-            {c.nome_display}{" "}
+            <span className="w-40 truncate">{c.nome_display}</span>{" "}
             <StatLabel>
               Des {(c.init_bonus ?? 0) >= 0 ? "+" : ""}
               {c.init_bonus ?? 0}
@@ -61,7 +64,7 @@ export function Iniciativa() {
         disabled={selecionados.length === 0}
         onClick={confirmarIniciativa}
       >
-        Confirmar e ir pro board ▶
+        Confirmar e iniciar Encontro ▶
       </Button>
     </div>
   );

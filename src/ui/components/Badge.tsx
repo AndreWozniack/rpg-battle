@@ -15,7 +15,7 @@ export function CondTag({ active = false, className = "", ...props }: CondTagPro
     <button
       className={`text-[13px] px-3 py-1.5 rounded-lg cursor-pointer ${
         active
-          ? "bg-[#3a2a0c] text-ouro border border-[#7a5a14]"
+          ? "bg-destaque text-ouro border border-destaque-borda"
           : "border border-dashed border-borda-forte bg-superficie text-texto-suave"
       } ${className}`}
       {...props}
