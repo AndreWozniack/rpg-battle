@@ -1,10 +1,12 @@
 import { useState } from "react";
 import type { Player, Attack, Habilidade } from "../domain/types";
-import { upsertPlayer } from "../db/players";
+import { upsertPlayer, deletePlayer } from "../db/players";
 import { useApp } from "../store/app";
 import { Modal, Button, Field, Input, NumberInput, Textarea, StatLabel } from "./components";
 
 const genId = () => crypto.randomUUID();
+
+type FormState = { mode: "novo" } | { mode: "editar"; player: Player } | null;
 
 function parseLinhas(txt: string): { nome: string; texto: string }[] {
   return txt
@@ -19,13 +21,13 @@ function parseLinhas(txt: string): { nome: string; texto: string }[] {
 
 export function Personagens() {
   const { players, carregarTudo } = useApp();
-  const [modal, setModal] = useState(false);
+  const [form, setForm] = useState<FormState>(null);
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
         <h2 className="text-[22px] text-ouro tracking-wide">Personagens</h2>
-        <Button variant="rubi" onClick={() => setModal(true)}>
+        <Button variant="rubi" onClick={() => setForm({ mode: "novo" })}>
           + Novo personagem
         </Button>
       </div>
@@ -40,27 +42,41 @@ export function Personagens() {
           {players.map((p) => (
             <li
               key={p.id}
-              className="flex justify-between items-center py-2 px-3 bg-superficie border border-borda rounded-lg"
+              className="flex justify-between items-center py-2 px-3 bg-superficie border border-borda rounded-lg flex-wrap gap-2"
             >
               <span className="font-semibold">{p.nome}</span>
-              <div className="flex gap-2 flex-wrap justify-end">
+              <div className="flex gap-2 flex-wrap justify-end items-center">
                 <StatLabel>Des +{p.init_bonus}</StatLabel>
                 {p.pv_max !== undefined && <StatLabel>PV {p.pv_max}</StatLabel>}
                 {p.pm_max !== undefined && <StatLabel>PM {p.pm_max}</StatLabel>}
                 {p.defesa !== undefined && <StatLabel>Defesa {p.defesa}</StatLabel>}
+                <Button aria-label={`editar ${p.nome}`} onClick={() => setForm({ mode: "editar", player: p })}>
+                  Editar
+                </Button>
+                <Button
+                  aria-label={`excluir ${p.nome}`}
+                  onClick={async () => {
+                    if (!window.confirm(`Excluir o PJ "${p.nome}"?`)) return;
+                    await deletePlayer(p.id);
+                    await carregarTudo();
+                  }}
+                >
+                  Excluir
+                </Button>
               </div>
             </li>
           ))}
         </ul>
       </div>
 
-      {modal && (
-        <Modal titulo="Novo personagem" onFechar={() => setModal(false)}>
+      {form && (
+        <Modal titulo={form.mode === "editar" ? `Editar ${form.player.nome}` : "Novo personagem"} onFechar={() => setForm(null)}>
           <PjForm
+            initialPlayer={form.mode === "editar" ? form.player : undefined}
             onSalvar={async (p) => {
               await upsertPlayer(p);
               await carregarTudo();
-              setModal(false);
+              setForm(null);
             }}
           />
         </Modal>
@@ -69,17 +85,26 @@ export function Personagens() {
   );
 }
 
-function PjForm({ onSalvar }: { onSalvar: (p: Player) => void }) {
+function PjForm({ initialPlayer, onSalvar }: { initialPlayer?: Player; onSalvar: (p: Player) => void }) {
   const serializeAtaques = (attacks?: Attack[]) =>
     attacks ? attacks.map((a) => `${a.nome}: ${a.texto}`).join("\n") : "";
   const serializeHabilidades = (habs?: Habilidade[]) =>
     habs ? habs.map((h) => `${h.nome}: ${h.texto}`).join("\n") : "";
 
   const [f, setF] = useState({
-    nome: "", des: 0, pv: "" as number | "", pm: "" as number | "", defesa: "" as number | "",
-    fort: "" as number | "", ref: "" as number | "", von: "" as number | "",
-    imunidades: "", resistencias: "", pericias: "",
-    ataques: serializeAtaques(undefined), habilidades: serializeHabilidades(undefined),
+    nome: initialPlayer?.nome ?? "",
+    des: initialPlayer?.init_bonus ?? 0,
+    pv: initialPlayer?.pv_max ?? ("" as number | ""),
+    pm: initialPlayer?.pm_max ?? ("" as number | ""),
+    defesa: initialPlayer?.defesa ?? ("" as number | ""),
+    fort: initialPlayer?.fort ?? ("" as number | ""),
+    ref: initialPlayer?.ref ?? ("" as number | ""),
+    von: initialPlayer?.von ?? ("" as number | ""),
+    imunidades: initialPlayer?.imunidades ?? "",
+    resistencias: initialPlayer?.resistencias ?? "",
+    pericias: initialPlayer?.pericias ?? "",
+    ataques: serializeAtaques(initialPlayer?.ataques),
+    habilidades: serializeHabilidades(initialPlayer?.habilidades),
   });
 
   const up = (k: string, v: unknown) => setF({ ...f, [k]: v });
@@ -154,7 +179,7 @@ function PjForm({ onSalvar }: { onSalvar: (p: Player) => void }) {
         onClick={() => {
           if (!f.nome.trim()) return;
           const p: Player = {
-            id: genId(),
+            id: initialPlayer?.id ?? genId(),
             nome: f.nome.trim(),
             init_bonus: f.des,
             ...(f.pv !== "" ? { pv_max: f.pv } : {}),

@@ -33,12 +33,17 @@ export default function App() {
       <Sidebar atual={tela} navegar={navegar} />
 
       <main className="h-screen overflow-y-auto p-6 box-border">
-        {tela === "sessoes" && <Sessoes />}
-        {tela === "personagens" && <Personagens />}
-        {tela === "bestiario" && <Bestiario />}
-        {tela === "selecionar" && <Selecionar />}
-        {tela === "iniciativa" && <Iniciativa />}
-        {tela === "encontro" && <Encontro />}
+        {tela === "encontro" ? (
+          <Encontro />
+        ) : (
+          <div className="max-w-[1200px] mx-auto w-full">
+            {tela === "sessoes" && <Sessoes />}
+            {tela === "personagens" && <Personagens />}
+            {tela === "bestiario" && <Bestiario />}
+            {tela === "selecionar" && <Selecionar />}
+            {tela === "iniciativa" && <Iniciativa />}
+          </div>
+        )}
       </main>
     </div>
   );

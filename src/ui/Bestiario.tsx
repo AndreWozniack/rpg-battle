@@ -18,18 +18,23 @@ function parseLinhas(txt: string): { nome: string; texto: string }[] {
     });
 }
 
+type FormState =
+  | { mode: "novo" }
+  | { mode: "editar"; monster: Monster }
+  | { mode: "clonar"; monster: Monster }
+  | null;
+
 export function Bestiario() {
   const { ameacas, carregarTudo } = useApp();
-  const [modal, setModal] = useState<boolean>(false);
+  const [form, setForm] = useState<FormState>(null);
   const [buscaAmeaca, setBuscaAmeaca] = useState("");
-  const [cloneMonster, setCloneMonster] = useState<Monster | null>(null);
   const filteredAmeacas = filtrarAmeacas(ameacas, buscaAmeaca);
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
         <h2 className="text-[22px] text-ouro tracking-wide">Bestiário</h2>
-        <Button variant="rubi" onClick={() => setModal(true)}>
+        <Button variant="rubi" onClick={() => setForm({ mode: "novo" })}>
           + Nova ameaça
         </Button>
       </div>
@@ -66,21 +71,30 @@ export function Bestiario() {
                 {m.origem_padrao && (
                   <Button
                     aria-label={`Usar ${m.nome} como base`}
-                    onClick={() => setCloneMonster(m)}
+                    onClick={() => setForm({ mode: "clonar", monster: m })}
                   >
                     Usar como base
                   </Button>
                 )}
                 {!m.origem_padrao && (
-                  <Button
-                    aria-label={`excluir ${m.nome}`}
-                    onClick={async () => {
-                      await deleteMonster(m.id);
-                      await carregarTudo();
-                    }}
-                  >
-                    Excluir
-                  </Button>
+                  <>
+                    <Button
+                      aria-label={`editar ${m.nome}`}
+                      onClick={() => setForm({ mode: "editar", monster: m })}
+                    >
+                      Editar
+                    </Button>
+                    <Button
+                      aria-label={`excluir ${m.nome}`}
+                      onClick={async () => {
+                        if (!window.confirm(`Excluir a ameaça "${m.nome}"?`)) return;
+                        await deleteMonster(m.id);
+                        await carregarTudo();
+                      }}
+                    >
+                      Excluir
+                    </Button>
+                  </>
                 )}
               </div>
             </li>
@@ -88,30 +102,25 @@ export function Bestiario() {
         </ul>
       </div>
 
-      {modal && (
-        <Modal titulo="Nova ameaça" onFechar={() => setModal(false)}>
-          <AmeacaForm
-            onSalvar={async (m) => {
-              await upsertMonster(m);
-              await carregarTudo();
-              setModal(false);
-            }}
-          />
-        </Modal>
-      )}
-
-      {cloneMonster && (
+      {form && (
         <Modal
-          titulo={`Clonar ${cloneMonster.nome}`}
-          onFechar={() => setCloneMonster(null)}
+          titulo={
+            form.mode === "editar"
+              ? `Editar ${form.monster.nome}`
+              : form.mode === "clonar"
+                ? `Clonar ${form.monster.nome}`
+                : "Nova ameaça"
+          }
+          onFechar={() => setForm(null)}
         >
           <AmeacaForm
-            key={cloneMonster.id}
-            initialMonster={cloneMonster}
+            key={form.mode === "novo" ? "novo" : form.monster.id}
+            initialMonster={form.mode === "novo" ? undefined : form.monster}
+            manterId={form.mode === "editar"}
             onSalvar={async (m) => {
               await upsertMonster(m);
               await carregarTudo();
-              setCloneMonster(null);
+              setForm(null);
             }}
           />
         </Modal>
@@ -122,9 +131,11 @@ export function Bestiario() {
 
 function AmeacaForm({
   initialMonster,
+  manterId,
   onSalvar,
 }: {
   initialMonster?: Monster;
+  manterId?: boolean;
   onSalvar: (m: Monster) => void;
 }) {
   const serializeAtaques = (attacks?: Attack[]) =>
@@ -219,7 +230,7 @@ function AmeacaForm({
           const habilidades: Habilidade[] = parseLinhas(f.habilidades);
           const m: Monster = {
             ...initialMonster,
-            id: genId(),
+            id: manterId && initialMonster ? initialMonster.id : genId(),
             origem_padrao: false,
             nome: f.nome.trim(),
             pv_max: f.pv,
